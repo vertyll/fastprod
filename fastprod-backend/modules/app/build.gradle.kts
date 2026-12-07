@@ -15,10 +15,8 @@ dependencies {
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.actuator)
 
-    implementation(libs.spring.boot.starter.flyway) {
-        exclude(group = "org.flywaydb", module = "flyway-core")
-    }
-    implementation(libs.bundles.flyway)
+    implementation(libs.spring.boot.starter.flyway)
+    implementation(libs.flyway.database.postgresql)
 
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
     implementation(libs.mapstruct)

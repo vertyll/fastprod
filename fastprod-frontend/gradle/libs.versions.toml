@@ -17,10 +17,8 @@ pmd = "7.30.0"
 
 errorprone = "2.53.0"
 nullaway = "0.14.4"
-jspecify = "1.0.1"
 eclipse-jdt = "4.41"
 beta-checker = "1.0"
-lombok = "1.18.48"
 spotbugs = "6.5.15"
 spotbugs-annotations = "4.10.5"
 findsecbugs = "1.14.0"
@@ -38,8 +36,8 @@ spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-
 spring-boot-starter-security-oauth2-client = { module = "org.springframework.boot:spring-boot-starter-security-oauth2-client" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 
-lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
-jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+lombok = { module = "org.projectlombok:lombok" }
+jspecify = { module = "org.jspecify:jspecify" }
 
 guava-beta-checker = { module = "com.google.guava:guava-beta-checker", version.ref = "beta-checker" }
 
