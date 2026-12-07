@@ -19,6 +19,9 @@ Every `docker compose` command here works verbatim as `podman compose`.
 | Keycloak   | `http://localhost:9000` (`admin` / `admin`) | realm `fastprod`, imported on start             |
 | MailDev    | `http://localhost:1080`                     | catches Keycloak's verification and reset mails |
 
+The back-end's tests start the same PostgreSQL with Testcontainers: `TestcontainersConfiguration` names the image at
+the tag this file and the cluster run, so a version change updates all three.
+
 Keycloak imports `keycloak/realm-export.json` on its first start, with two accounts:
 
 | Account                | Password   | Roles           |
