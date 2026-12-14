@@ -21,6 +21,7 @@ spring:
 application:
   keycloak:
     realm-url: ${KEYCLOAK_REALM_URL}
+    backchannel-realm-url: ${KEYCLOAK_BACKCHANNEL_REALM_URL}
     admin:
       client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
   mail:

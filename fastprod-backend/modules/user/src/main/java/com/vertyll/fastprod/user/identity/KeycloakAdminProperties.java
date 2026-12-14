@@ -4,16 +4,22 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 @Validated
 @ConfigurationProperties("application.keycloak")
-public record KeycloakAdminProperties(@NotBlank String realmUrl, @Valid @NotNull Admin admin) {
+public record KeycloakAdminProperties(
+    @NotBlank String realmUrl,
+    @Nullable String backchannelRealmUrl,
+    @Valid @NotNull Admin admin
+) {
     private static final String REALMS = "/realms/";
 
     public String serverUrl() {
-        return realmUrl.substring(0, realmUrl.indexOf(REALMS));
+        String base = backchannelRealmUrl == null || backchannelRealmUrl.isBlank() ? realmUrl : backchannelRealmUrl;
+        return base.substring(0, base.indexOf(REALMS));
     }
 
     public String realm() {

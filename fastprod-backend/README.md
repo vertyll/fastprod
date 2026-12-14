@@ -69,6 +69,7 @@ The image runs with the `prod` profile, which takes its settings from the enviro
 |-------------------------------------------------------------------------|-----------------------------------------------------|
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`                                  | PostgreSQL                                          |
 | `KEYCLOAK_REALM_URL`                                                    | the realm whose tokens are accepted                 |
+| `KEYCLOAK_BACKCHANNEL_REALM_URL`                                        | the same realm at Keycloak's in-cluster address     |
 | `KEYCLOAK_ADMIN_CLIENT_SECRET`                                          | the `fastprod-backend` client that manages accounts |
 | `FRONTEND_URL`                                                          | the only origin CORS admits                         |
 | `FILE_UPLOAD_PATH`                                                      | where uploaded files are written                    |
