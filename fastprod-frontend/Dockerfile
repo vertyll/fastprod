@@ -2,6 +2,10 @@ ARG JDK_IMAGE=azul/zulu-openjdk:25.0.5.1-25.38
 ARG JRE_IMAGE=azul/zulu-openjdk:25.0.5.1-25.38-jre-headless
 
 FROM ${JDK_IMAGE} AS build
+# The Node.js that Vaadin downloads to build the front end links against libatomic, which the JDK image lacks.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
 COPY fastprod-frontend/ ./
 RUN --mount=type=cache,target=/root/.gradle \
