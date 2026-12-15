@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -148,6 +149,9 @@ class SecurityConfig {
     }
 
     @Bean
+    // Spring Security 7.2 takes only RestOperations for the key set; RestClient follows in
+    // https://github.com/spring-projects/spring-security/issues/19027
+    @SuppressWarnings("removal")
     JwtDecoder accessTokenDecoder(KeycloakProperties keycloak, RestTemplateBuilder restTemplates) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(keycloak.backchannelEndpoint("certs"))
             .restOperations(restTemplates.build())
@@ -161,9 +165,15 @@ class SecurityConfig {
      * called with the timeouts of {@code spring.http.clients}.
      */
     private static RestClient tokenEndpointClient(RestClient.Builder restClients) {
+        OAuth2ErrorResponseErrorHandler oauth2Errors = new OAuth2ErrorResponseErrorHandler();
         return restClients.configureMessageConverters(converters -> {
             converters.addCustomConverter(new FormHttpMessageConverter());
             converters.addCustomConverter(new OAuth2AccessTokenResponseHttpMessageConverter());
-        }).defaultStatusHandler(new OAuth2ErrorResponseErrorHandler()).build();
+        })
+            .defaultStatusHandler(
+                HttpStatusCode::isError,
+                (request, response) -> oauth2Errors.handleError(request.getURI(), request.getMethod(), response)
+            )
+            .build();
     }
 }
