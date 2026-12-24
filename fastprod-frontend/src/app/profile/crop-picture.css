@@ -1,0 +1,4 @@
+app-form-failure:not(:empty) {
+  display: block;
+  margin-block-start: 1rem;
+}

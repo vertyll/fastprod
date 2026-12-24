@@ -1,0 +1,11 @@
+.loading {
+  display: grid;
+  grid-template-columns: 4rem 12rem;
+  gap: 1rem;
+  align-items: center;
+}
+
+.loading > :first-child {
+  width: 4rem;
+  height: 4rem;
+}

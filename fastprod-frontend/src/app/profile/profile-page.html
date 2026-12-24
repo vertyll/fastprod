@@ -1,0 +1,81 @@
+@if (me(); as me) {
+  <ui-page-header [heading]="'profile.title' | translate">
+    <a uiButton uiPageActions routerLink="/profile/edit">{{ 'profile.edit' | translate }}</a>
+  </ui-page-header>
+  <div class="person">
+    <div class="picture">
+      <ui-avatar-picker
+        accept="image/png, image/jpeg"
+        [name]="name()"
+        [src]="me.pictureUrl ?? undefined"
+        [uploadLabel]="'profile.picture.upload' | translate"
+        [replaceLabel]="'profile.picture.replace' | translate"
+        [deleteLabel]="'profile.picture.delete' | translate"
+        [loading]="removing()"
+        (fileSelected)="changePicture($event)"
+        (deleted)="removePicture()"
+      />
+      @if (me.pictureUrl; as url) {
+        <button uiButton type="button" size="small" appearance="text" (click)="showPicture(url)">
+          {{ 'picture.show' | translate }}
+        </button>
+      }
+    </div>
+    <ui-scroll-area framed class="details" [label]="'profile.title' | translate">
+      <table uiTable striped lines="cells">
+        <tbody>
+          <tr>
+            <th scope="row">{{ 'common.firstName' | translate }}</th>
+            <td>{{ me.firstName }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'common.lastName' | translate }}</th>
+            <td>{{ me.lastName }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'common.email' | translate }}</th>
+            <td>{{ me.email }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'common.roles' | translate }}</th>
+            <td><app-roles [roles]="me.roles" /></td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'common.status' | translate }}</th>
+            <td><app-verified [verified]="me.isVerified" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </ui-scroll-area>
+  </div>
+  <ui-card [heading]="'profile.security' | translate">
+    <div class="ways">
+      <div class="way">
+        <div>
+          <strong>{{ 'profile.password' | translate }}</strong>
+          <p>{{ 'profile.password.about' | translate }}</p>
+        </div>
+        <button uiButton type="button" size="small" appearance="outlined" (click)="account.changePassword()">
+          {{ 'account.password' | translate }}
+        </button>
+      </div>
+      @if (secondFactor(); as factor) {
+        <div class="way">
+          <div>
+            <strong>{{ 'profile.twoFactor' | translate }}</strong>
+            <p>{{ (factor.enabled ? 'profile.twoFactor.on' : 'profile.twoFactor.off') | translate }}</p>
+          </div>
+          <button
+            uiButton
+            type="button"
+            size="small"
+            appearance="outlined"
+            (click)="account.toggleSecondFactor(factor)"
+          >
+            {{ (factor.enabled ? 'account.twoFactorOff' : 'account.twoFactorOn') | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  </ui-card>
+}

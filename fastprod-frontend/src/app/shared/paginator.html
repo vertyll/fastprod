@@ -1,0 +1,15 @@
+<ui-paginator
+  [label]="'pagination.label' | translate"
+  [firstLabel]="'pagination.first' | translate"
+  [previousLabel]="'pagination.previous' | translate"
+  [nextLabel]="'pagination.next' | translate"
+  [lastLabel]="'pagination.last' | translate"
+  [pageSizeLabel]="'pagination.pageSize' | translate"
+  [pageText]="pageText"
+  [pageSizes]="sizes"
+  [total]="total()"
+  [page]="paging().page()"
+  [pageSize]="paging().size()"
+  (pageChange)="paging().set($event)"
+  (pageSizeChange)="paging().size.set($event)"
+/>

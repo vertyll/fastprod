@@ -1,0 +1,22 @@
+<ui-page-header [heading]="'profile.edit' | translate">
+  <app-breadcrumb
+    uiPageAbove
+    [above]="[{ path: '/profile', name: 'profile.title' | translate }]"
+    [page]="'profile.edit' | translate"
+  />
+</ui-page-header>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <ui-form-grid>
+    <ui-field required [label]="'common.firstName' | translate" [error]="errorOf('firstName')">
+      <input uiInput type="text" autocomplete="given-name" formControlName="firstName" />
+    </ui-field>
+    <ui-field required [label]="'common.lastName' | translate" [error]="errorOf('lastName')">
+      <input uiInput type="text" autocomplete="family-name" formControlName="lastName" />
+    </ui-field>
+  </ui-form-grid>
+  <app-form-failure [failure]="refusal.failure()" />
+  <ui-form-actions>
+    <button uiButton type="button" appearance="text" (click)="leave()">{{ 'common.cancel' | translate }}</button>
+    <button uiButton type="submit" [loading]="saving()">{{ 'common.save' | translate }}</button>
+  </ui-form-actions>
+</form>

@@ -1,0 +1,18 @@
+@if (session.me(); as me) {
+  <app-dashboard [me]="me" />
+} @else {
+  <section class="welcome">
+    <h1 uiHeading size="large">{{ 'home.welcomeGuest' | translate }}</h1>
+    <p>{{ 'home.tagline' | translate }}</p>
+    <div class="ways">
+      <button uiButton type="button" (click)="pages.signIn('/')">{{ 'nav.login' | translate }}</button>
+      <button uiButton type="button" appearance="outlined" (click)="pages.signUp()">
+        {{ 'nav.register' | translate }}
+      </button>
+    </div>
+    <p class="legal">
+      <a uiLink underline="hover" routerLink="/terms">{{ 'legal.terms.title' | translate }}</a>
+      <a uiLink underline="hover" routerLink="/privacy">{{ 'legal.privacy.title' | translate }}</a>
+    </p>
+  </section>
+}

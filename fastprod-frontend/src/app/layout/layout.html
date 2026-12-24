@@ -1,0 +1,110 @@
+<a class="skip" href="#content" (click)="$event.preventDefault(); content.focus()">
+  {{ 'nav.skipToContent' | translate }}
+</a>
+<div class="app">
+  @if (session.signedIn()) {
+    <nav
+      uiSideBar
+      [attr.aria-label]="'nav.main' | translate"
+      [collapseLabel]="'nav.collapse' | translate"
+      [expandLabel]="'nav.expand' | translate"
+      [resizeLabel]="'nav.resize' | translate"
+      [(collapsed)]="collapsed"
+      [(width)]="width"
+    >
+      <a uiSideBarHead routerLink="/" [attr.aria-label]="'nav.home' | translate"
+        ><ng-icon uiSideBarMark class="logo" name="heroCube" size="28" />FastProd</a
+      >
+      @for (place of module()?.places; track place.path) {
+        <a
+          uiSideBarItem
+          routerLinkActive
+          ariaCurrentWhenActive="page"
+          [routerLink]="place.path"
+          [routerLinkActiveOptions]="{ exact: place.path === '/' }"
+          [label]="place.label | translate"
+        >
+          <ng-icon size="20" [name]="place.icon" />
+        </a>
+      }
+      @if (module()?.actions?.length) {
+        <hr uiDivider />
+        @for (action of module()?.actions; track action.path) {
+          <a uiSideBarItem [routerLink]="action.path" [label]="action.label | translate">
+            <ng-icon size="20" [name]="action.icon" />
+          </a>
+        }
+      }
+      @if (!collapsed()) {
+        <p class="legal" uiText size="caption" tone="muted">
+          <a uiLink underline="hover" routerLink="/terms">{{ 'legal.terms.title' | translate }}</a>
+          <a uiLink underline="hover" routerLink="/privacy">{{ 'legal.privacy.title' | translate }}</a>
+          <span>© {{ year }} FastProd</span>
+        </p>
+      }
+    </nav>
+  }
+  <div class="rest">
+    <header uiTopBar>
+      <a class="home" routerLink="/" [class.narrow]="session.signedIn()" [attr.aria-label]="'nav.home' | translate"
+        ><ng-icon class="logo" name="heroCube" size="28" />FastProd</a
+      >
+      @if (modules().length > 1) {
+        <nav uiNavBar mark="fill" [attr.aria-label]="'nav.modules' | translate">
+          @for (item of modules(); track item.label) {
+            <a
+              uiNavBarItem
+              [routerLink]="item.places[0]?.path"
+              [attr.aria-current]="item.label === module()?.label ? 'true' : null"
+            >
+              <ng-icon size="18" [name]="item.icon" />{{ item.label | translate }}
+            </a>
+          }
+        </nav>
+      }
+      <app-legal-menu uiTopBarEnd [class.narrow]="session.signedIn()" />
+      <app-theme-menu uiTopBarEnd />
+      <app-language-menu uiTopBarEnd />
+      @if (session.signedIn()) {
+        <app-account-menu uiTopBarEnd />
+      } @else {
+        <button uiButton uiTopBarEnd size="small" type="button" (click)="pages.signIn()">
+          {{ 'nav.login' | translate }}
+        </button>
+      }
+    </header>
+    <main #content id="content" tabindex="-1">
+      <router-outlet />
+    </main>
+    @if (session.signedIn()) {
+      <ui-tab-bar-levels>
+        @if (modules().length > 1) {
+          <nav uiNavBar mark="fill" ngProjectAs="[uiNavBar]" [attr.aria-label]="'nav.modules' | translate">
+            @for (item of modules(); track item.label) {
+              <a
+                uiNavBarItem
+                [routerLink]="item.places[0]?.path"
+                [attr.aria-current]="item.label === module()?.label ? 'true' : null"
+              >
+                <ng-icon size="18" [name]="item.icon" />{{ item.label | translate }}
+              </a>
+            }
+          </nav>
+        }
+        <nav uiTabBar [attr.aria-label]="'nav.main' | translate">
+          @for (place of module()?.places; track place.path) {
+            <a
+              uiTabBarItem
+              routerLinkActive
+              ariaCurrentWhenActive="page"
+              [routerLink]="place.path"
+              [routerLinkActiveOptions]="{ exact: place.path === '/' }"
+            >
+              <ng-icon uiTabBarIcon size="20" [name]="place.icon" />{{ place.label | translate }}
+            </a>
+          }
+        </nav>
+      </ui-tab-bar-levels>
+    }
+  </div>
+</div>

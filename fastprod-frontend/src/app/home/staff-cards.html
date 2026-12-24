@@ -1,0 +1,40 @@
+@if (newest.error() ?? unverified.error(); as error) {
+  <app-load-failure [error]="error" (retry)="newest.reload(); unverified.reload()" />
+} @else {
+  <div class="stats">
+    <ui-card>
+      @if (newest.hasValue()) {
+        <ui-stat [label]="'nav.employees' | translate" [value]="newest.value().totalElements.toString()" />
+      } @else {
+        <ui-skeleton />
+      }
+    </ui-card>
+    <ui-card>
+      @if (unverified.hasValue()) {
+        <ui-stat [label]="'home.unverified' | translate" [value]="unverified.value().totalElements.toString()" />
+      } @else {
+        <ui-skeleton />
+      }
+    </ui-card>
+  </div>
+  <ui-card [heading]="'home.recent' | translate">
+    <a uiButton uiCardEnd size="small" appearance="text" routerLink="/employees">{{ 'home.all' | translate }}</a>
+    @if (newest.hasValue()) {
+      <ui-list [label]="'home.recent' | translate">
+        @for (person of newest.value().content; track person.id) {
+          <ui-list-item>
+            <ui-avatar decorative uiListStart [name]="fullName(person)" [src]="person.pictureUrl ?? undefined" />
+            <a uiListAction [routerLink]="['/employees', person.id]">{{ fullName(person) }}</a>
+            <span uiListNote>{{ person.email }}</span>
+          </ui-list-item>
+        }
+      </ui-list>
+    } @else {
+      <div class="waiting" role="status" [attr.aria-label]="'common.loading' | translate">
+        @for (row of [1, 2, 3, 4, 5]; track row) {
+          <ui-skeleton />
+        }
+      </div>
+    }
+  </ui-card>
+}

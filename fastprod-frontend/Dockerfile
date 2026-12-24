@@ -1,37 +1,22 @@
-ARG JDK_IMAGE=azul/zulu-openjdk:25.0.5.1-25.38
-ARG JRE_IMAGE=azul/zulu-openjdk:25.0.5.1-25.38-jre-headless
+ARG NODE_IMAGE=node:26-alpine
+ARG NGINX_IMAGE=nginx:mainline-alpine
 
-FROM ${JDK_IMAGE} AS build
-# The Node.js that Vaadin downloads to build the front end links against libatomic, which the JDK image lacks.
-RUN apt-get update \
-    && apt-get install --yes --no-install-recommends libatomic1 \
-    && rm -rf /var/lib/apt/lists/*
+FROM ${NODE_IMAGE} AS build
 WORKDIR /workspace
-COPY fastprod-frontend/ ./
-RUN --mount=type=cache,target=/root/.gradle \
-    ./gradlew --no-daemon -Pvaadin.productionMode=true vaadinBuildFrontend bootJar
+RUN npm install --global corepack@0.36.0 && corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
+    pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm run build
 
-FROM ${JDK_IMAGE} AS extract
-WORKDIR /extract
-COPY --from=build /workspace/build/libs/fastprod-frontend.jar app.jar
-RUN java -Djarmode=tools -jar app.jar extract --layers --launcher --destination layers
-
-FROM ${JRE_IMAGE} AS runtime
-WORKDIR /app
-RUN groupadd --system --gid 1001 fastprod && useradd --system --uid 1001 --gid fastprod fastprod
-
-COPY --from=extract --chown=fastprod:fastprod /extract/layers/dependencies/ ./
-COPY --from=extract --chown=fastprod:fastprod /extract/layers/spring-boot-loader/ ./
-COPY --from=extract --chown=fastprod:fastprod /extract/layers/snapshot-dependencies/ ./
-COPY --from=extract --chown=fastprod:fastprod /extract/layers/application/ ./
-
-USER fastprod
-EXPOSE 8001
-
-ENV SPRING_PROFILES_ACTIVE=prod \
-    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8001 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
-
-ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+FROM ${NGINX_IMAGE} AS runtime
+COPY nginx/ /etc/nginx/
+COPY --from=build /workspace/dist/fastprod/browser /usr/share/nginx/html
+RUN mkdir -p /var/cache/nginx /var/run/nginx \
+    && chown -R nginx:nginx /var/cache/nginx /var/run/nginx /etc/nginx/conf.d
+USER nginx
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1

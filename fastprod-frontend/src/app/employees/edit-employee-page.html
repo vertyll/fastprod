@@ -1,0 +1,20 @@
+@if (resource.error(); as error) {
+  <app-load-failure missingHeading="errors.employee.notFound" [error]="error" (retry)="resource.reload()" />
+} @else {
+  @let list = { path: '/employees', name: 'employees.title' | translate };
+  @let person = employee();
+  <ui-page-header [heading]="(id() ? 'employees.edit' : 'employees.create') | translate">
+    <app-breadcrumb
+      uiPageAbove
+      [above]="person ? [list, { path: '/employees/' + person.id, name: fullName(person) }] : [list]"
+      [page]="(id() ? 'employees.edit' : 'employees.create') | translate"
+    />
+  </ui-page-header>
+  @if (!id()) {
+    <app-employee-form (saved)="leave('employees.form.created')" (cancelled)="leave()" />
+  } @else if (employee(); as employee) {
+    <app-employee-form [employee]="employee" (saved)="leave('employees.form.updated')" (cancelled)="leave()" />
+  } @else {
+    <ui-skeleton role="status" [attr.aria-label]="'common.loading' | translate" />
+  }
+}

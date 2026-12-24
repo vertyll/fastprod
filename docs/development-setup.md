@@ -4,6 +4,9 @@
 
 - Docker or Podman, with Compose
 - JDK 25
+- Node.js 26 and pnpm, at the version `packageManager` names in `fastprod-frontend/package.json`
+- A classic GitHub token with `read:packages`, for the private component library;
+  `npm login --scope=@vertyll --registry=https://npm.pkg.github.com` keeps it in `~/.npmrc`
 
 ## Start the infrastructure
 
@@ -16,11 +19,12 @@ Every `docker compose` command here works verbatim as `podman compose`.
 | Service    | Address                                     | Purpose                                         |
 |------------|---------------------------------------------|-------------------------------------------------|
 | PostgreSQL | `localhost:5432` (`postgres` / `postgres`)  | the `fastprod` database                         |
+| Redis      | `localhost:6379`                            | the sessions                                    |
 | Keycloak   | `http://localhost:9000` (`admin` / `admin`) | realm `fastprod`, imported on start             |
 | MailDev    | `http://localhost:1080`                     | catches Keycloak's verification and reset mails |
 
-The back-end's tests start the same PostgreSQL with Testcontainers: `TestcontainersConfiguration` names the image at
-the tag this file and the cluster run, so a version change updates all three.
+The back-end's tests start the same PostgreSQL and Redis with Testcontainers: `TestcontainersConfiguration` names the
+images at the tags this file and the cluster run, so a version change updates all three.
 
 Keycloak imports `keycloak/realm-export.json` on its first start, with two accounts:
 
@@ -40,10 +44,10 @@ Start the back-end, then the front-end; each README says how, and lists its chec
 [back-end](../fastprod-backend/README.md), [front-end](../fastprod-frontend/README.md). The `.run` directory holds
 IntelliJ run configurations for both.
 
-| Application | Address                                        |
-|-------------|------------------------------------------------|
-| Front-end   | `http://localhost:8001`                        |
-| Back-end    | `http://localhost:8080/api/v1/swagger-ui.html` |
+| Application | Address                                 |
+|-------------|-----------------------------------------|
+| Front-end   | `http://localhost:4200`                 |
+| Back-end    | `http://localhost:8080/swagger-ui.html` |
 
 ## Documentation checks
 

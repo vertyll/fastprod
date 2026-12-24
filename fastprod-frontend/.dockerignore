@@ -1,0 +1,24 @@
+### Git ###
+.gitignore
+.dockerignore
+README.md
+
+### Dependencies & build outputs ###
+node_modules/
+.angular/
+dist/
+coverage/
+out-tsc/
+
+### Development & IDEs ###
+.idea/
+.vscode/
+*.log
+.env*
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### Docker ###
+Dockerfile

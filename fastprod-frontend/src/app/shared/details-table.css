@@ -1,0 +1,4 @@
+/* The names take the width they need up to this, so the values of every row begin in one line. */
+th {
+  width: 10rem;
+}

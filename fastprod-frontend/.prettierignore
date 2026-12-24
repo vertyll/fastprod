@@ -1,0 +1,7 @@
+.angular
+coverage
+dist
+node_modules
+pnpm-lock.yaml
+# Markdown is formatted by markright, from the root of the repository.
+*.md

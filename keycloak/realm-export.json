@@ -227,11 +227,11 @@
   "localizationTexts": {
     "pl": {
       "termsTitle": "Regulamin FastProd",
-      "termsText": "<p>FastProd to projekt demonstracyjny, stworzony do nauki i jako portfolio.</p><p>Akceptując, potwierdzasz, że:</p><ul><li>akceptujesz <a href=\"http://localhost:8001/terms\" target=\"_blank\" rel=\"noopener\">regulamin</a>;</li><li>znasz <a href=\"http://localhost:8001/privacy\" target=\"_blank\" rel=\"noopener\">politykę prywatności</a>;</li><li>wiesz, że Twoje dane są przechowywane na prywatnym serwerze autora w Unii Europejskiej.</li></ul>"
+      "termsText": "<p>FastProd to projekt demonstracyjny, stworzony do nauki i jako portfolio.</p><p>Akceptując, potwierdzasz, że:</p><ul><li>akceptujesz <a href=\"http://localhost:4200/terms\" target=\"_blank\" rel=\"noopener\">regulamin</a>;</li><li>znasz <a href=\"http://localhost:4200/privacy\" target=\"_blank\" rel=\"noopener\">politykę prywatności</a>;</li><li>wiesz, że Twoje dane są przechowywane na prywatnym serwerze autora w Unii Europejskiej.</li></ul>"
     },
     "en": {
       "termsTitle": "FastProd terms of use",
-      "termsText": "<p>FastProd is a demo project built for learning and as a portfolio piece.</p><p>By accepting, you confirm that you:</p><ul><li>accept the <a href=\"http://localhost:8001/terms\" target=\"_blank\" rel=\"noopener\">terms of use</a>;</li><li>have read the <a href=\"http://localhost:8001/privacy\" target=\"_blank\" rel=\"noopener\">privacy policy</a>;</li><li>know that your data is stored on the author’s private server in the European Union.</li></ul>"
+      "termsText": "<p>FastProd is a demo project built for learning and as a portfolio piece.</p><p>By accepting, you confirm that you:</p><ul><li>accept the <a href=\"http://localhost:4200/terms\" target=\"_blank\" rel=\"noopener\">terms of use</a>;</li><li>have read the <a href=\"http://localhost:4200/privacy\" target=\"_blank\" rel=\"noopener\">privacy policy</a>;</li><li>know that your data is stored on the author’s private server in the European Union.</li></ul>"
     }
   },
   "clients": [
@@ -247,17 +247,17 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "rootUrl": "http://localhost:8001",
-      "baseUrl": "http://localhost:8001/",
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "http://localhost:4200/",
       "redirectUris": [
-        "http://localhost:8001/login/oauth2/code/keycloak"
+        "http://localhost:4200/login/oauth2/code/keycloak"
       ],
       "webOrigins": [
-        "http://localhost:8001"
+        "http://localhost:4200"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:8001/*"
+        "post.logout.redirect.uris": "http://localhost:4200/*"
       },
       "protocolMappers": [
         {
@@ -288,7 +288,17 @@
       "standardFlowEnabled": false,
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
-      "serviceAccountsEnabled": true
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": [
+        "web-origins",
+        "service_account",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email",
+        "kc-admin-api"
+      ]
     }
   ],
   "users": [

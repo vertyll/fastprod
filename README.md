@@ -1,8 +1,9 @@
 <p align="center">
     <img alt="" src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white">
     <img alt="" src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white">
-    <img alt="" src="https://img.shields.io/badge/Vaadin-00B4F0?style=for-the-badge&logo=vaadin&logoColor=white">
+    <img alt="" src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white">
     <img alt="" src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white">
+    <img alt="" src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white">
     <img alt="" src="https://img.shields.io/badge/Keycloak-00b8e3?style=for-the-badge&logo=keycloak&logoColor=4D4D4D">
     <img alt="" src="https://img.shields.io/badge/Gradle-02303A?style=for-the-badge&logo=gradle&logoColor=white">
 </p>
@@ -26,32 +27,32 @@ Production management application.
 - JPA.
 - Hibernate.
 - PostgreSQL.
+- Redis.
 - JUnit.
 - Mockito.
 - Lombok.
 - Spring Security.
 - Spring Data.
 - Spring Web.
+- Spring Session (Redis).
 - Keycloak.
 - Flyway.
 - OpenAPI (Swagger).
 
 ### Front-end
 
-- Vaadin (Java-only – Flow).
-- Spring Boot.
-- Java.
-- Gradle Kotlin DSL.
-- JUnit.
-- Mockito.
-- Lombok.
-- Spring Web.
+- Angular.
+- TypeScript.
+- Vertyll UI, a component library.
+- Vitest.
+- nginx.
 
 ### Authentication
 
 - **Identity provider**: Keycloak (realm `fastprod`); the application never sees a password.
-- **Pattern**: BFF; the Vaadin front-end keeps the tokens, the browser holds only a session cookie.
-- **JWT**: the back-end is a stateless resource server; roles come from the token.
+- **Pattern**: BFF with Spring Security's OAuth2 client; the browser holds only a session cookie.
+- **Session store**: Redis (Spring Session).
+- **JWT**: verified on every request, and its roles decide what the request may do.
 - **Accounts**: mirrored into PostgreSQL; employees are created by an admin through Keycloak.
 - **Details**: [Authentication](docs/authentication.md).
 
@@ -69,10 +70,10 @@ Production management application.
 
 ### Core front-end
 
-- Gradle build system.
-- Vaadin.
-- The application has separate environments for local and prod.
-- The application has a dedicated configuration file.
+- nginx serves the application and passes the API and the sign-in endpoints on to the back-end.
+- Lists are searched, filtered, sorted and paged by the back-end, and the address keeps the choice.
+- Light and dark, for a phone and a desktop.
+- Polish and English, with texts an administrator can change.
 - And many other features that can be found in the application code.
 
 ### Other
@@ -84,6 +85,7 @@ Production management application.
 - NullAway for null-safety checks.
 - Error Prone for static code analysis.
 - Spotless for code formatting.
+- ESLint and Prettier for the front-end.
 
 ## Documentation
 

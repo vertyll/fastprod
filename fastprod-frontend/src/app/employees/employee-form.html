@@ -1,0 +1,49 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <ui-form-section [heading]="'common.person' | translate">
+    <ui-form-grid>
+      <ui-field required [label]="'common.firstName' | translate" [error]="errorOf('firstName')">
+        <input uiInput type="text" autocomplete="off" formControlName="firstName" />
+      </ui-field>
+      <ui-field required [label]="'common.lastName' | translate" [error]="errorOf('lastName')">
+        <input uiInput type="text" autocomplete="off" formControlName="lastName" />
+      </ui-field>
+      <ui-field uiFormWide required [label]="'common.email' | translate" [error]="errorOf('email')">
+        <input uiInput type="email" autocomplete="off" formControlName="email" />
+      </ui-field>
+    </ui-form-grid>
+  </ui-form-section>
+  <ui-form-section [heading]="'employees.form.access' | translate">
+    <ui-form-grid>
+      <ui-field uiFormWide required [label]="'common.roles' | translate" [error]="errorOf('roleNames')">
+        <ui-select
+          multiple
+          formControlName="roleNames"
+          [options]="roles()"
+          [placeholder]="'employees.form.selectRoles' | translate"
+        />
+      </ui-field>
+      <ui-field
+        [required]="!employee()"
+        [label]="(employee() ? 'employees.form.newPassword' : 'employees.form.password') | translate"
+        [hint]="(employee() ? 'employees.form.newPasswordHint' : 'employees.form.passwordHint') | translate"
+        [error]="errorOf('password')"
+      >
+        <input uiInput type="password" autocomplete="new-password" formControlName="password" />
+      </ui-field>
+      <ui-field
+        [required]="!employee()"
+        [label]="(employee() ? 'common.confirmNewPassword' : 'common.confirmPassword') | translate"
+        [error]="errorOf('repeated')"
+      >
+        <input uiInput type="password" autocomplete="new-password" formControlName="repeated" />
+      </ui-field>
+    </ui-form-grid>
+  </ui-form-section>
+  <app-form-failure [failure]="refusal.failure()" />
+  <ui-form-actions>
+    <button uiButton type="button" appearance="text" (click)="cancelled.emit()">
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button uiButton type="submit" [loading]="saving()">{{ 'common.save' | translate }}</button>
+  </ui-form-actions>
+</form>

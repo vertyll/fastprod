@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  flex: none;
+
+  --ui-avatar-size: 4rem;
+}
+
+button {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-full);
+  background: none;
+  cursor: zoom-in;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ui-color-primary);
+  outline-offset: 2px;
+}

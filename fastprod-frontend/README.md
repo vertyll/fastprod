@@ -1,97 +1,83 @@
 # fastprod — front-end
 
-A Vaadin Flow application: the UI is rendered on the server, which also holds the user's session and tokens
-([Authentication](../docs/authentication.md)). It reads and writes data only through the back-end's API.
+An Angular application, served by nginx. It holds no token: sign-in and the session belong to the back-end
+([Authentication](../docs/authentication.md)).
 
 ## Layout
 
-| Package                            | Holds                                                        |
-|------------------------------------|--------------------------------------------------------------|
-| `modules/<feature>/views`          | the routed screens                                           |
-| `modules/<feature>/service`, `dto` | the calls to the back-end and what they exchange             |
-| `shared/service`                   | `BaseHttpService`: HTTP, the access token, problem documents |
-| `shared/security`                  | sign-in, roles and the access token for back-end calls       |
-| `shared/i18n`                      | the catalog from the back-end and ICU formatting             |
-| `shared/keycloak`                  | Keycloak's pages: account actions, the shared language       |
-| `shared/components`, `base/ui`     | shared components and the main layout                        |
+| Path                    | Holds                                                                                             |
+|-------------------------|---------------------------------------------------------------------------------------------------|
+| `src/app/home`          | the start page: a visitor's way to sign in, and the dashboard                                     |
+| `src/app/employees`     | the list of employees, one employee, and the page to add or change one                            |
+| `src/app/translations`  | the texts of the catalog and the form to change one                                               |
+| `src/app/profile`       | the signed-in person's data and picture, and their password and second factor                     |
+| `src/app/legal`         | the terms of use and the privacy policy                                                           |
+| `src/app/layout`        | the top bar, the side bar, the bottom bar of a phone, and the navigation they show                |
+| `src/app/shared`        | what more than one page uses: the pages of a list, the search, pictures and roles                 |
+| `src/app/core`          | the session, the texts, the errors and the page's title                                           |
+| `src/app/core/keycloak` | Keycloak's pages: the shared language and theme, the account actions; only `index.ts` is imported |
+| `nginx`                 | the server of the image: the application, its security headers and the way to the back-end        |
 
-## Package dependencies
-
-`ArchitectureTest` checks them on every build: `shared` knows neither `base` nor the modules, `base` knows no
-module (the layout shows the signed-in person through `SignedInPerson`, which `modules/user` implements),
-`shared.security` knows neither `shared.keycloak` nor the UI, only `shared.keycloak` opens Keycloak's account pages,
-and the `shared` packages have no cycle between them.
+The components, the colors and the light and dark themes are those of Vertyll UI, with its default theme.
 
 ## Access
 
-A view states its access with `@AnonymousAllowed`, `@PermitAll` or `@RolesAllowed`; Vaadin refuses the navigation
-before the view is built.
+A route names the roles it is for in `sessionGuard`, in `app.routes.ts`: a visitor is sent to sign in and comes back to
+the page, and a person without the role sees that they may not open it. The navigation shows only the places a person
+may go. Neither replaces the back-end's own check of every call.
+
+## Navigation
+
+`src/app/layout/navigation.ts` holds the whole navigation as data: the modules, the places in each, what can be begun
+there, and the roles each is for. The layout draws the library's parts from it, so a new place is one more entry there.
+The modules stand in the top bar and the open module's places in the side bar; on a phone both stand at the bottom, one
+over the other.
+
+## Lists
+
+The back-end searches, filters, sorts and pages every list. The choice is kept in the address, so a page can be
+reloaded, shared and gone back to. A list loads anew when it is pulled down from its top, by a finger or a wheel, and by
+the button beside its heading.
 
 ## Text
 
-Every label and every error is a key of the back-end's catalog, rendered with `I18n.t(key, args)` and, for a failed
-call, `I18n.error(exception)` ([Errors and translations](../docs/architecture.md#errors-and-translations)). The
-language is picked in the application and kept in the session.
-
-## Mechanisms
-
-- [Token refresh](docs/mechanisms/token-refresh.md) – How the session keeps a valid access token without signing the
-  user out when requests race.
-
-## Content Security Policy
-
-Every response carries a `Content-Security-Policy` (`shared/security/ContentSecurityPolicy`). In production mode the
-page Vaadin starts from gets a new nonce on each request, 128 random bits, on the header and on each of its `script`
-tags; those scripts load the rest of Vaadin's client. Every other response gets the same policy with `script-src
-'self'` and no nonce.
-
-```text
-default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';
-img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline';
-script-src 'self' 'nonce-<nonce>' 'strict-dynamic' 'unsafe-eval'
-```
-
-Two keywords remain, as Vaadin Flow cannot work without them
-([Vaadin: frequently reported issues](https://vaadin.com/docs/v25/flow/security/advanced-topics/frequent-issues#content-security-policy-csp-set-to-unsafe-values)):
-
-- `'unsafe-eval'`: Flow's client turns the JavaScript the server sends, `executeJs` included, into functions with
-  `new Function()`. Vaadin's [strict CSP](https://vaadin.com/docs/v25/flow/security/advanced-topics/strict-csp) setup
-  removes it by mapping every such function in a script of its own, which breaks with each new `executeJs` or add-on,
-  so it is not used here.
-- `'unsafe-inline'` in `style-src`: Vaadin's components and Lumo add `<style>` elements and `style` attributes at run
-  time, without a nonce.
-
-`data:` is allowed for images and fonts, which Vaadin's styles use for component icons and Lumo's icon font. Signing in
-and out navigate to Keycloak rather than submit a form, so `form-action` needs no other origin.
-
-In development mode the page allows inline scripts instead of a nonce, which Vaadin supports in production mode only.
+Every label and every error is a key of the back-end's catalog ([Errors and
+translations](../docs/architecture.md#errors-and-translations)), which ngx-translate loads and `IcuMessageCompiler`
+formats: `'key' | translate: args` for a label, `ErrorMessages.show(error)` for a failed call, and
+`fieldErrorsOf(error)` next to a form's input. The language is kept in the `lang` cookie, which the back-end also passes
+to Keycloak.
 
 ## Running it
 
 Start the infrastructure and the back-end first ([Development Setup](../docs/development-setup.md)), then:
 
 ```bash
-./gradlew bootRun
+pnpm install
+pnpm start
 ```
 
-The application is at `http://localhost:8001`. The first start prepares the Vaadin front-end bundle, which takes a
-while; later starts reuse it.
+The application is at `http://localhost:4200`. `proxy.conf.json` passes the API on to `http://localhost:8080`.
 
 ## Checks
 
 ```bash
-./gradlew spotlessApply   # format
-./gradlew check -x test   # Spotless and static analysis
-./gradlew test
+pnpm run format
+pnpm run lint
+pnpm run test
 ```
 
 ## Production
 
-The image runs with the `prod` profile, which takes its settings from the environment:
+The image listens on 8080 and needs `BACKEND_INTERNAL_URL`, the address nginx reaches the back-end at; without it the
+container does not start. Building it takes a build secret `npmrc` that lets pnpm read the component library:
 
-| Variable                 | Purpose                                                     |
-|--------------------------|-------------------------------------------------------------|
-| `API_BACKEND_URL`        | the back-end, including `/api/v1`                           |
-| `KEYCLOAK_REALM_URL`     | the realm                                                   |
-| `KEYCLOAK_CLIENT_SECRET` | the `fastprod-frontend` client's secret                     |
-| `APP_URL`                | the front-end's public address, used for Keycloak redirects |
+```bash
+docker build --secret id=npmrc,src=$HOME/.npmrc -t fastprod-frontend .
+```
+
+## Security headers
+
+[`nginx/security-headers.conf`](nginx/security-headers.conf) holds the headers of every page. The policy in
+`Content-Security-Policy` carries a nonce, new for every request, which nginx also writes into `index.html` for Angular
+to put on the scripts and style elements it adds. With `'strict-dynamic'` only those scripts and the chunks they load
+run, and no other inline script, style element or style attribute applies.

@@ -1,0 +1,63 @@
+@if (resource.error(); as error) {
+  <app-load-failure missingHeading="errors.employee.notFound" [error]="error" (retry)="resource.reload()" />
+} @else {
+  @if (employee(); as employee) {
+    <ui-page-header [heading]="fullName(employee)">
+      <app-breadcrumb
+        uiPageAbove
+        [above]="[{ path: '/employees', name: 'employees.title' | translate }]"
+        [page]="fullName(employee)"
+      />
+      <app-person-picture uiPageStart [person]="employee" />
+      {{ employee.email }}
+      @if (actions.allowed()) {
+        <ng-container ngProjectAs="[uiPageActions]">
+          <a uiButton appearance="outlined" [routerLink]="['/employees', employee.id, 'edit']">
+            <ng-icon name="heroPencilSquare" size="18" />{{ 'common.edit' | translate }}
+          </a>
+          <button uiButton type="button" appearance="outlined" tone="danger" (click)="delete(employee)">
+            <ng-icon name="heroTrash" size="18" />{{ 'common.delete' | translate }}
+          </button>
+        </ng-container>
+      }
+    </ui-page-header>
+    <h2 uiHeading size="small">{{ 'employees.details' | translate }}</h2>
+    <ui-scroll-area framed [label]="'employees.details' | translate">
+      <table uiTable striped lines="cells">
+        <tbody>
+          <tr>
+            <th scope="row">{{ 'common.id' | translate }}</th>
+            <td>{{ employee.id }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'common.firstName' | translate }}</th>
+            <td>{{ employee.firstName }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'common.lastName' | translate }}</th>
+            <td>{{ employee.lastName }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'common.email' | translate }}</th>
+            <td>
+              <a uiLink [href]="'mailto:' + employee.email">{{ employee.email }}</a>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'common.roles' | translate }}</th>
+            <td><app-roles [roles]="employee.roles" /></td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'common.status' | translate }}</th>
+            <td><app-verified [verified]="employee.isVerified" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </ui-scroll-area>
+  } @else {
+    <div class="loading" role="status" [attr.aria-label]="'common.loading' | translate">
+      <ui-skeleton shape="circle" />
+      <ui-skeleton />
+    </div>
+  }
+}

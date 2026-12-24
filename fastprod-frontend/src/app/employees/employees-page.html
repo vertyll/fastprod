@@ -1,0 +1,188 @@
+<div
+  uiPullToRefresh
+  [refreshing]="employees.status() === 'reloading'"
+  [refreshingLabel]="'common.refreshing' | translate"
+  (refresh)="employees.reload()"
+>
+  <div class="page">
+    <ui-page-header [heading]="'employees.title' | translate">
+      @if (actions.allowed()) {
+        <a uiButton uiPageActions routerLink="/employees/new">
+          <ng-icon name="heroPlus" size="18" />{{ 'employees.add' | translate }}
+        </a>
+      }
+      <button
+        uiButton
+        uiPageActions
+        iconOnly
+        type="button"
+        appearance="text"
+        [attr.aria-label]="'common.refresh' | translate"
+        [uiTooltip]="'common.refresh' | translate"
+        (click)="employees.reload()"
+      >
+        <ng-icon name="heroArrowPath" size="20" />
+      </button>
+    </ui-page-header>
+    <ui-filter-bar>
+      <app-search-field
+        uiFilterSearch
+        [label]="'employees.search' | translate"
+        [clearLabel]="'employees.search.clear' | translate"
+        [query]="find()"
+        (queryChange)="search($event)"
+      />
+      <ui-filter
+        [label]="'common.roles' | translate"
+        [clearLabel]="'employees.filters.anyRole' | translate"
+        [options]="roleOptions()"
+        [value]="roles()"
+        (valueChange)="narrow(roles.set.bind(roles, $event))"
+      />
+      <ui-filter
+        single
+        [label]="'common.status' | translate"
+        [clearLabel]="'employees.filters.anyStatus' | translate"
+        [options]="statusOptions()"
+        [value]="status()"
+        (valueChange)="narrow(status.set.bind(status, $event))"
+      />
+      <button uiButton type="button" appearance="text" [disabled]="!narrowed()" (click)="clear()">
+        {{ 'employees.filters.clear' | translate }}
+      </button>
+    </ui-filter-bar>
+    @if (employees.error(); as error) {
+      <app-load-failure [error]="error" (retry)="employees.reload()" />
+    } @else if (page(); as page) {
+      <ui-table-bar [found]="'employees.count' | translate: { count: page.totalElements }">
+        @if (actions.allowed()) {
+          <button
+            uiButton
+            iconOnly
+            type="button"
+            size="small"
+            appearance="text"
+            [disabled]="!selection.ids().size"
+            [attr.aria-label]="'common.actionsForChosen' | translate: { count: selection.ids().size }"
+            [uiTooltip]="'common.actionsForChosen' | translate: { count: selection.ids().size }"
+            [uiMenuTrigger]="forChosen"
+          >
+            <ng-icon name="heroEllipsisVertical" size="18" />
+          </button>
+          <ng-template #forChosen>
+            <ui-menu>
+              <button uiMenuItem type="button" tone="danger" (activated)="deleteChosen()">
+                {{ 'employees.deleteChosen' | translate: { count: selection.ids().size } }}
+              </button>
+            </ui-menu>
+          </ng-template>
+        }
+      </ui-table-bar>
+      @if (page.content.length) {
+        <ui-loading [active]="employees.isLoading()" [label]="'common.loading' | translate">
+          <ui-scroll-area framed [label]="'employees.title' | translate">
+            <table uiTable striped>
+              <thead>
+                <tr>
+                  @if (actions.allowed()) {
+                    <th scope="col" class="choose">
+                      <input
+                        type="checkbox"
+                        uiCheckbox
+                        [checked]="selection.all()"
+                        [indeterminate]="selection.some()"
+                        [attr.aria-label]="'common.chooseAll' | translate"
+                        (change)="selection.toggleAll()"
+                      />
+                    </th>
+                  }
+                  <th scope="col" uiTableSort="firstName" [sort]="sorting.sort()" (sortChange)="sort($event)">
+                    {{ 'common.person' | translate }}
+                  </th>
+                  <th scope="col" uiTableSort="email" [sort]="sorting.sort()" (sortChange)="sort($event)">
+                    {{ 'common.email' | translate }}
+                  </th>
+                  <th scope="col">{{ 'common.roles' | translate }}</th>
+                  <th scope="col">{{ 'common.status' | translate }}</th>
+                  <th scope="col" uiTableCell="actions" uiTableSticky="end">{{ 'common.actions' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (employee of page.content; track employee.id) {
+                  <tr uiTableRow [selected]="selection.ids().has(employee.id)">
+                    @if (actions.allowed()) {
+                      <td class="choose">
+                        <input
+                          type="checkbox"
+                          uiCheckbox
+                          [checked]="selection.ids().has(employee.id)"
+                          [disabled]="employee.id === session.me()?.id"
+                          [attr.aria-label]="'common.choose' | translate: { name: fullName(employee) }"
+                          (change)="selection.toggle(employee.id)"
+                        />
+                      </td>
+                    }
+                    <th scope="row">
+                      <a uiLink underline="hover" class="person" [routerLink]="['/employees', employee.id]">
+                        <ui-avatar decorative [name]="fullName(employee)" [src]="employee.pictureUrl ?? undefined" />
+                        {{ fullName(employee) }}
+                      </a>
+                    </th>
+                    <td>{{ employee.email }}</td>
+                    <td><app-roles [roles]="employee.roles" /></td>
+                    <td><app-verified [verified]="employee.isVerified" /></td>
+                    <td uiTableCell="actions" uiTableSticky="end">
+                      <ui-table-actions>
+                        <a
+                          uiButton
+                          iconOnly
+                          appearance="text"
+                          [routerLink]="['/employees', employee.id]"
+                          [attr.aria-label]="('common.view' | translate) + ': ' + fullName(employee)"
+                          [uiTooltip]="'common.view' | translate"
+                        >
+                          <ng-icon name="heroEye" size="18" />
+                        </a>
+                        @if (actions.allowed()) {
+                          <a
+                            uiButton
+                            iconOnly
+                            appearance="text"
+                            [routerLink]="['/employees', employee.id, 'edit']"
+                            [attr.aria-label]="('common.edit' | translate) + ': ' + fullName(employee)"
+                            [uiTooltip]="'common.edit' | translate"
+                          >
+                            <ng-icon name="heroPencilSquare" size="18" />
+                          </a>
+                          <button
+                            uiButton
+                            iconOnly
+                            type="button"
+                            appearance="text"
+                            tone="danger"
+                            [attr.aria-label]="('common.delete' | translate) + ': ' + fullName(employee)"
+                            [uiTooltip]="'common.delete' | translate"
+                            (click)="delete(employee)"
+                          >
+                            <ng-icon name="heroTrash" size="18" />
+                          </button>
+                        }
+                      </ui-table-actions>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </ui-scroll-area>
+        </ui-loading>
+        <app-paginator [total]="page.totalElements" [paging]="paging" />
+      } @else {
+        <ui-empty-state [heading]="'employees.none' | translate">
+          <p>{{ 'employees.noneHint' | translate }}</p>
+        </ui-empty-state>
+      }
+    } @else {
+      <app-rows-skeleton />
+    }
+  </div>
+</div>
