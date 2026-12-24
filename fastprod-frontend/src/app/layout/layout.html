@@ -50,7 +50,7 @@
         ><ng-icon class="logo" name="heroCube" size="28" />FastProd</a
       >
       @if (modules().length > 1) {
-        <nav uiNavBar mark="fill" [attr.aria-label]="'nav.modules' | translate">
+        <nav uiNavBar activeMark="fill" [attr.aria-label]="'nav.modules' | translate">
           @for (item of modules(); track item.label) {
             <a
               uiNavBarItem
@@ -79,7 +79,7 @@
     @if (session.signedIn()) {
       <ui-tab-bar-levels>
         @if (modules().length > 1) {
-          <nav uiNavBar mark="fill" ngProjectAs="[uiNavBar]" [attr.aria-label]="'nav.modules' | translate">
+          <nav uiNavBar activeMark="fill" ngProjectAs="[uiNavBar]" [attr.aria-label]="'nav.modules' | translate">
             @for (item of modules(); track item.label) {
               <a
                 uiNavBarItem

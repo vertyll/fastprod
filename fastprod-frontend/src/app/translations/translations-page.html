@@ -19,7 +19,7 @@
 @if (resource.error(); as error) {
   <app-load-failure [error]="error" (retry)="resource.reload()" />
 } @else if (found(); as found) {
-  <ui-table-bar [found]="'translations.count' | translate: { count: found.length }">
+  <ui-table-bar [countText]="'translations.count' | translate: { count: found.length }">
     <button
       uiButton
       iconOnly

@@ -13,7 +13,7 @@
         [deleteLabel]="'profile.picture.delete' | translate"
         [loading]="removing()"
         (fileSelected)="changePicture($event)"
-        (deleted)="removePicture()"
+        (deleteRequested)="removePicture()"
       />
       @if (me.pictureUrl; as url) {
         <button uiButton type="button" size="small" appearance="text" (click)="showPicture(url)">

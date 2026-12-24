@@ -54,7 +54,7 @@
     @if (employees.error(); as error) {
       <app-load-failure [error]="error" (retry)="employees.reload()" />
     } @else if (page(); as page) {
-      <ui-table-bar [found]="'employees.count' | translate: { count: page.totalElements }">
+      <ui-table-bar [countText]="'employees.count' | translate: { count: page.totalElements }">
         @if (actions.allowed()) {
           <button
             uiButton
