@@ -7,13 +7,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import com.vertyll.fastprod.security.keycloak.KeycloakProperties;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TokenValidatorTest {
     private static final String ISSUER = "https://keycloak.example/realms/fastprod";
 
-    private final OAuth2TokenValidator<Jwt> validator =
-            SecurityConfig.tokenValidator(new KeycloakResourceServerProperties(ISSUER, null, "fastprod-api"));
+    private final OAuth2TokenValidator<Jwt> validator = SecurityConfig.tokenValidator(
+        new KeycloakProperties(ISSUER, null, "fastprod-api", new KeycloakProperties.SignIn("client", "secret"))
+    );
 
     @Test
     void acceptsATokenIssuedForThisApi() {

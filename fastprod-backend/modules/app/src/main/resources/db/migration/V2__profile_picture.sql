@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN picture_path VARCHAR(255);

@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api(project(":modules:common"))
+    api(project(":modules:file"))
 
     api(libs.bundles.spring.boot.starters.common)
     api(libs.bundles.spring.boot.starters.security)

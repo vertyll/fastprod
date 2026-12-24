@@ -34,6 +34,7 @@ dependencies {
     testAnnotationProcessor(libs.lombok)
 
     testImplementation(libs.bundles.test.starters)
+    testImplementation(libs.spring.boot.starter.security.oauth2.client)
     testImplementation(libs.bundles.testcontainers)
     testImplementation(libs.archunit.junit5)
 }

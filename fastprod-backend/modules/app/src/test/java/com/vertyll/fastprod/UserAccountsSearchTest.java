@@ -45,7 +45,15 @@ class UserAccountsSearchTest {
     void someAccounts() {
         when(identityProvider.createUser(any(), anyString(), any()))
             .thenAnswer(_ -> "kc-" + KEYCLOAK_IDS.incrementAndGet());
-        accounts.create(new UserAccounts.NewAccount("Anna", "Nowak", "anna@search.test", "x", Set.of(RoleType.ADMIN)));
+        accounts.create(
+            new UserAccounts.NewAccount(
+                "Anna",
+                "Nowak",
+                "anna@search.test",
+                "x",
+                Set.of(RoleType.ADMIN, RoleType.MANAGER)
+            )
+        );
         accounts
             .create(new UserAccounts.NewAccount("Jan", "Kowalski", "jan@search.test", "x", Set.of(RoleType.EMPLOYEE)));
         Account gone = accounts
@@ -84,6 +92,14 @@ class UserAccountsSearchTest {
         assertThat(emails(new AccountSearch(null, null, null, true, Set.of(), null))).isEmpty();
         assertThat(emails(new AccountSearch(null, null, null, false, Set.of("employee"), null)))
             .containsExactly("jan@search.test");
+    }
+
+    @Test
+    void aPersonWithTwoOfTheRolesIsFoundOnce() {
+        AccountSearch search = new AccountSearch(null, "Nowak", null, null, Set.of("admin", "manager"), "@search.test");
+
+        assertThat(emails(search)).containsExactly("anna@search.test");
+        assertThat(accounts.findActive(search, PageRequest.of(0, 10)).getTotalElements()).isOne();
     }
 
     private List<String> emails(AccountSearch search) {

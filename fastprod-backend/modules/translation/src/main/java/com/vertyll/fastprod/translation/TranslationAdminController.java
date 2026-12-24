@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/admin/translations")
+@RequestMapping("/api/admin/translations")
 @PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
 class TranslationAdminController {

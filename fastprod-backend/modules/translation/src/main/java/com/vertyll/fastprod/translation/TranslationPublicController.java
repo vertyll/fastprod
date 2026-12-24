@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/translations")
+@RequestMapping("/api/translations")
 @RequiredArgsConstructor
 class TranslationPublicController {
 

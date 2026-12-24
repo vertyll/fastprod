@@ -73,10 +73,11 @@ class UserControllerTest {
 
     @Test
     void getCurrentUser_ShouldReturnTheSignedInAccount() throws Exception {
-        when(userService.currentUser(token))
-            .thenReturn(new UserResponseDto(1L, "Jan", "Kowalski", "jan@example.com", Set.of(RoleType.USER), true));
+        when(userService.currentUser(token)).thenReturn(
+            new UserResponseDto(1L, "Jan", "Kowalski", "jan@example.com", Set.of(RoleType.USER), true, null)
+        );
 
-        mockMvc.perform(get("/users/me"))
+        mockMvc.perform(get("/api/users/me"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.email").value("jan@example.com"))
             .andExpect(jsonPath("$.roles[0]").value("USER"));
@@ -84,12 +85,13 @@ class UserControllerTest {
 
     @Test
     void updateProfile_WhenValid_ShouldReturnUpdatedAccount() throws Exception {
-        when(userService.updateCurrentUserProfile(token, new ProfileUpdateDto("Janusz", "Nowak")))
-            .thenReturn(new UserResponseDto(1L, "Janusz", "Nowak", "jan@example.com", Set.of(RoleType.USER), true));
+        when(userService.updateCurrentUserProfile(token, new ProfileUpdateDto("Janusz", "Nowak"))).thenReturn(
+            new UserResponseDto(1L, "Janusz", "Nowak", "jan@example.com", Set.of(RoleType.USER), true, null)
+        );
 
         mockMvc
             .perform(
-                put("/users/me/profile").contentType(MediaType.APPLICATION_JSON)
+                put("/api/users/me/profile").contentType(MediaType.APPLICATION_JSON)
                     .content("{\"firstName\":\"Janusz\",\"lastName\":\"Nowak\"}")
             )
             .andExpect(status().isOk())
@@ -100,7 +102,7 @@ class UserControllerTest {
     void updateProfile_WhenNameBlank_ShouldReturnBadRequest() throws Exception {
         mockMvc
             .perform(
-                put("/users/me/profile").contentType(MediaType.APPLICATION_JSON)
+                put("/api/users/me/profile").contentType(MediaType.APPLICATION_JSON)
                     .content("{\"firstName\":\"\",\"lastName\":\"\"}")
             )
             .andExpect(status().isBadRequest());

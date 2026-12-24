@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vertyll.fastprod.file.api.ProfilePictures;
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 import com.vertyll.fastprod.user.api.UserAccounts;
@@ -36,6 +37,7 @@ class UserAccountsImpl implements UserAccounts {
     private final UserRepository userRepository;
     private final RoleService roleService;
     private final IdentityProvider identityProvider;
+    private final ProfilePictures pictures;
 
     @Override
     @Transactional
@@ -62,13 +64,13 @@ class UserAccountsImpl implements UserAccounts {
     @Override
     @Transactional(readOnly = true)
     public Optional<Account> find(long id) {
-        return userRepository.findById(id).map(UserAccountsImpl::toAccount);
+        return userRepository.findById(id).map(this::toAccount);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<Account> findActive(AccountSearch search, Pageable pageable) {
-        return userRepository.findAll(specification(search), pageable).map(UserAccountsImpl::toAccount);
+        return userRepository.findAll(specification(search), pageable).map(this::toAccount);
     }
 
     @Override
@@ -113,7 +115,7 @@ class UserAccountsImpl implements UserAccounts {
         return roles.stream().map(roleService::getOrCreateDefaultRole).collect(Collectors.toSet());
     }
 
-    private static Account toAccount(User user) {
+    private Account toAccount(User user) {
         return new Account(
             user.getId(),
             user.getFirstName(),
@@ -121,7 +123,8 @@ class UserAccountsImpl implements UserAccounts {
             user.getEmail(),
             user.getRoles().stream().map(Role::getName).collect(Collectors.toSet()),
             user.isVerified(),
-            user.isActive()
+            user.isActive(),
+            pictures.url(user.getPicturePath())
         );
     }
 
@@ -138,7 +141,9 @@ class UserAccountsImpl implements UserAccounts {
             Set<String> roleNames = search.roleNames().stream()
                 .map(name -> name.toUpperCase(Locale.ROOT))
                 .collect(Collectors.toSet());
-            spec = spec.and((root, _, cb) -> {
+            spec = spec.and((root, query, cb) -> {
+                // A person who holds two of the roles is found once.
+                query.distinct(true);
                 Join<User, Role> rolesJoin = root.join("roles");
                 return cb.upper(rolesJoin.get("name")).in(roleNames);
             });

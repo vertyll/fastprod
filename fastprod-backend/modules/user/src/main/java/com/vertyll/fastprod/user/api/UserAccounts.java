@@ -52,7 +52,8 @@ public interface UserAccounts {
         String email,
         Set<RoleType> roles,
         boolean verified,
-        boolean active
+        boolean active,
+        @Nullable String pictureUrl
     ) {
         public Account {
             roles = Set.copyOf(roles);

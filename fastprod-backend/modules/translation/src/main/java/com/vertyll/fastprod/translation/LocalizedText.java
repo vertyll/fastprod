@@ -3,6 +3,8 @@ package com.vertyll.fastprod.translation;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import com.vertyll.fastprod.sharedinfrastructure.enums.Language;
+
 public record LocalizedText(
     @NotBlank(
         message = "validation.translation.required"

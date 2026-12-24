@@ -5,9 +5,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -17,6 +19,8 @@ import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -33,6 +37,8 @@ public class GlobalExceptionHandler {
     private static final String AN_UNEXPECTED_ERROR_OCCURRED = "errors.common.unexpected";
     private static final String INVALID_VALUE = "validation.invalid";
     private static final String VALIDATION_FAILED = "errors.common.validationFailed";
+    private static final String NOT_FOUND = "errors.common.notFound";
+    private static final String FILE_TOO_LARGE = "errors.common.fileTooLarge";
     private static final String INVALID_CREDENTIALS = "errors.auth.invalidCredentials";
     private static final String ACCOUNT_IS_DISABLED = "errors.auth.accountDisabled";
     private static final String ACCOUNT_IS_LOCKED = "errors.auth.accountLocked";
@@ -55,6 +61,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ProblemDetail handleApiException(ApiException ex) {
+        if (ex.getStatus().is5xxServerError()) {
+            // The person is told only that it failed, so what did is kept here.
+            log.error("Request failed: {}", ex.getMessage(), ex);
+        }
         return problem(ex.getStatus(), requireNonNullElse(ex.getMessage(), AN_UNEXPECTED_ERROR_OCCURRED), ex.getArgs());
     }
 
@@ -69,6 +79,26 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, VALIDATION_FAILED);
         problem.setProperty(ERRORS_PROPERTY, errors);
         return problem;
+    }
+
+    @ExceptionHandler(
+        {
+            HttpMessageNotReadableException.class,
+            TypeMismatchException.class
+        }
+    )
+    public ProblemDetail handleUnreadableRequest(Exception ignoredEx) {
+        return problem(HttpStatus.BAD_REQUEST, INVALID_VALUE);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ProblemDetail handleNoResource(NoResourceFoundException ignoredEx) {
+        return problem(HttpStatus.NOT_FOUND, NOT_FOUND);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ProblemDetail handleTooLargeUpload(MaxUploadSizeExceededException ignoredEx) {
+        return problem(HttpStatus.CONTENT_TOO_LARGE, FILE_TOO_LARGE);
     }
 
     @ExceptionHandler(BadCredentialsException.class)

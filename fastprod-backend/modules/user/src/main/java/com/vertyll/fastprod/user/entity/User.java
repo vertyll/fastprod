@@ -64,6 +64,8 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private boolean active;
 
+    private @Nullable String picturePath;
+
     // The constructor JPA requires; Hibernate fills the fields when it loads a row.
     @SuppressWarnings(
         {
@@ -105,6 +107,13 @@ public class User extends BaseEntity {
         this.firstName = newFirstName;
         this.lastName = newLastName;
         this.verified = emailVerified;
+    }
+
+    /** Shows another picture, or none, and gives back the path of the one shown before. */
+    public @Nullable String replacePicture(@Nullable String newPicturePath) {
+        String previous = picturePath;
+        this.picturePath = newPicturePath;
+        return previous;
     }
 
     public void deactivate() {

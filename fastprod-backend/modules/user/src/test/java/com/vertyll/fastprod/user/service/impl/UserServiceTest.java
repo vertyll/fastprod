@@ -1,6 +1,7 @@
 package com.vertyll.fastprod.user.service.impl;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,8 +16,12 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import com.vertyll.fastprod.file.api.PictureCrop;
+import com.vertyll.fastprod.file.api.ProfilePictures;
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 import com.vertyll.fastprod.user.dto.ProfileUpdateDto;
@@ -29,6 +34,7 @@ import com.vertyll.fastprod.user.repository.UserRepository;
 import com.vertyll.fastprod.user.service.RoleService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,6 +53,9 @@ class UserServiceTest {
     @Mock
     private IdentityProvider identityProvider;
 
+    @Mock
+    private ProfilePictures pictures;
+
     private UserServiceImpl userService;
 
     @Captor
@@ -57,8 +66,13 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        userService =
-                new UserServiceImpl(userRepository, roleService, identityProvider, Mappers.getMapper(UserMapper.class));
+        userService = new UserServiceImpl(
+            userRepository,
+            roleService,
+            identityProvider,
+            Mappers.getMapper(UserMapper.class),
+            pictures
+        );
         userRole = Role.builder().name(RoleType.USER).description("User role").build();
         managerRole = Role.builder().name(RoleType.MANAGER).description("Manager role").build();
     }
@@ -102,6 +116,56 @@ class UserServiceTest {
         assertEquals("jan@example.com", result.email());
         assertEquals(Set.of(RoleType.USER), result.roles());
         assertTrue(result.isVerified());
+    }
+
+    @Test
+    void currentUser_WhenAccountChangedAfterTheToken_ShouldKeepTheChange() {
+        User renamed = account();
+        ReflectionTestUtils.setField(renamed, "updatedAt", LocalDateTime.now().plusMinutes(1));
+        renamed.rename("Janusz", "Nowak");
+        when(userRepository.findByKeycloakIdWithRoles("kc-1")).thenReturn(Optional.of(renamed));
+        when(roleService.getOrCreateDefaultRole(RoleType.USER)).thenReturn(userRole);
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        UserResponseDto result = userService.currentUser(token("kc-1", "jan@example.com", true, "USER"));
+
+        assertEquals("Janusz", result.firstName());
+        assertEquals("Nowak", result.lastName());
+    }
+
+    @Test
+    void changeCurrentUserPicture_ShouldReplaceTheOldOne() {
+        User user = account();
+        user.replacePicture("pictures/old.jpg");
+        MockMultipartFile picture = new MockMultipartFile(
+            "picture",
+            new byte[] {
+                1
+            }
+        );
+        PictureCrop crop = new PictureCrop(0, 0, 10, 10);
+        when(userRepository.findByKeycloakIdWithRoles("kc-1")).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(pictures.store(picture, crop)).thenReturn("pictures/new.jpg");
+        when(pictures.url("pictures/new.jpg")).thenReturn("/api/pictures/new.jpg");
+
+        UserResponseDto result =
+                userService.changeCurrentUserPicture(token("kc-1", "jan@example.com", true, "USER"), picture, crop);
+
+        assertEquals("/api/pictures/new.jpg", result.pictureUrl());
+        verify(pictures).deleteAfterCommit("pictures/old.jpg");
+    }
+
+    @Test
+    void removeCurrentUserPicture_ShouldForgetItAndItsFile() {
+        User user = account();
+        user.replacePicture("pictures/old.jpg");
+        when(userRepository.findByKeycloakIdWithRoles("kc-1")).thenReturn(Optional.of(user));
+
+        userService.removeCurrentUserPicture(token("kc-1", "jan@example.com", true, "USER"));
+
+        assertNull(user.getPicturePath());
+        verify(pictures).deleteAfterCommit("pictures/old.jpg");
     }
 
     @Test
@@ -154,6 +218,16 @@ class UserServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
         assertEquals("errors.user.notFound", exception.getMessage());
         verify(identityProvider, never()).rename(any(), any(), any());
+    }
+
+    private static User account() {
+        return User.builder()
+            .keycloakId("kc-1")
+            .firstName("Jan")
+            .lastName("Kowalski")
+            .email("jan@example.com")
+            .verified(true)
+            .build();
     }
 
     private static Jwt token(String subject, String email, boolean verified, String... roles) {

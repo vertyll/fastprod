@@ -21,8 +21,16 @@ spring:
     validate-on-migrate: true
   servlet:
     multipart:
-      max-file-size: 50MB
-      max-request-size: 50MB
+      max-file-size: 5MB
+      max-request-size: 6MB
+  data:
+    redis:
+      timeout: 2s
+      connect-timeout: 2s
+  session:
+    data:
+      redis:
+        namespace: ${application.redis.key-prefix}:session
   mail:
     properties:
       mail:
@@ -35,7 +43,17 @@ server:
   port: 8080
   shutdown: graceful
   servlet:
-    context-path: /api/v1
+    session:
+      timeout: 10h
+      cookie:
+        name: __Host-FASTPROD_SESSION
+        path: /
+        http-only: true
+        secure: true
+        same-site: lax
+  tomcat:
+    servlet:
+      use-relative-redirects: true
 
 management:
   endpoints:
@@ -57,5 +75,12 @@ springdoc:
 application:
   keycloak:
     audience: fastprod-api
+    sign-in:
+      client-id: fastprod-frontend
     admin:
       client-id: fastprod-backend
+  file:
+    uploads:
+      picture-size: 512
+  redis:
+    key-prefix: fastprod

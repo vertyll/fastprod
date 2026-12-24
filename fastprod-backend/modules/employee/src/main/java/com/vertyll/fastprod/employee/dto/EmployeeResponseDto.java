@@ -2,6 +2,8 @@ package com.vertyll.fastprod.employee.dto;
 
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 
 public record EmployeeResponseDto(
@@ -10,6 +12,7 @@ public record EmployeeResponseDto(
     String lastName,
     String email,
     Set<RoleType> roles,
-    boolean isVerified
+    boolean isVerified,
+    @Nullable String pictureUrl
 ) {
 }

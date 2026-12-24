@@ -42,9 +42,9 @@ import static org.mockito.Mockito.when;
 class EmployeeServiceTest {
 
     private static final Account ACTIVE =
-            new Account(1L, "John", "Doe", "john@example.com", Set.of(RoleType.EMPLOYEE), true, true);
+            new Account(1L, "John", "Doe", "john@example.com", Set.of(RoleType.EMPLOYEE), true, true, null);
     private static final Account INACTIVE =
-            new Account(1L, "John", "Doe", "john@example.com", Set.of(RoleType.EMPLOYEE), true, false);
+            new Account(1L, "John", "Doe", "john@example.com", Set.of(RoleType.EMPLOYEE), true, false, null);
 
     @Mock
     private UserAccounts accounts;

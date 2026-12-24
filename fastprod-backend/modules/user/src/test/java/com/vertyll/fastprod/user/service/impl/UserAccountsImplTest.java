@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import com.vertyll.fastprod.file.api.ProfilePictures;
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 import com.vertyll.fastprod.user.api.UserAccounts;
@@ -45,6 +46,9 @@ class UserAccountsImplTest {
 
     @Mock
     private IdentityProvider identityProvider;
+
+    @Mock
+    private ProfilePictures pictures;
 
     @InjectMocks
     private UserAccountsImpl accounts;

@@ -66,3 +66,6 @@ logs/
 
 ### Compiled class files ###
 *.class
+
+### Local picture uploads ###
+/modules/app/uploads/

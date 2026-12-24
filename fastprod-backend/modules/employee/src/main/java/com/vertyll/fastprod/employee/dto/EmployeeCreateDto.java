@@ -4,6 +4,7 @@ import java.util.Set;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 
@@ -11,7 +12,9 @@ public record EmployeeCreateDto(
     @NotBlank(message = "validation.firstName.required") String firstName,
     @NotBlank(message = "validation.lastName.required") String lastName,
     @NotBlank(message = "validation.email.required") @Email(message = "validation.email.invalid") String email,
-    @NotBlank(message = "validation.password.required") String password,
+    @NotBlank(
+        message = "validation.password.required"
+    ) @Size(min = 8, message = "validation.password.minLength") String password,
     @Nullable Set<String> roleNames
 ) {
 }

@@ -4,12 +4,14 @@ server:
 application:
   keycloak:
     realm-url: http://localhost:9000/realms/fastprod
+    sign-in:
+      client-secret: test-secret
     admin:
       client-secret: test-secret
   mail:
     from: test@fastprod.local
   file:
     uploads:
-      file-output-path: ./test-uploads
+      file-output-path: ./build/test-uploads
   frontend:
-    url: http://localhost:8001
+    url: http://localhost:4200

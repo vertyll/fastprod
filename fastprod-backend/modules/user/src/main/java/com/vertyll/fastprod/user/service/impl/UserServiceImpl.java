@@ -1,5 +1,12 @@
 package com.vertyll.fastprod.user.service.impl;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import org.jspecify.annotations.Nullable;
+import org.springframework.web.multipart.MultipartFile;
+import com.vertyll.fastprod.file.api.PictureCrop;
+import com.vertyll.fastprod.file.api.ProfilePictures;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -39,6 +46,7 @@ class UserServiceImpl implements UserService {
     private final RoleService roleService;
     private final IdentityProvider identityProvider;
     private final UserMapper userMapper;
+    private final ProfilePictures pictures;
 
     @Override
     @Transactional
@@ -65,19 +73,52 @@ class UserServiceImpl implements UserService {
                     .verified(emailVerified)
                     .build()
             );
-        user.syncIdentity(email, firstName, lastName, emailVerified);
-        user.assignRoles(roles);
-        return userMapper.toResponseDto(userRepository.save(user));
+        if (!changedSince(user, token)) {
+            user.syncIdentity(email, firstName, lastName, emailVerified);
+            user.assignRoles(roles);
+        }
+        return userMapper.toResponseDto(userRepository.save(user), pictures);
     }
 
     @Override
     @Transactional
     public UserResponseDto updateCurrentUserProfile(Jwt token, ProfileUpdateDto dto) {
-        User user = userRepository.findByKeycloakIdWithRoles(subject(token))
-            .orElseThrow(() -> new ApiException(USER_NOT_FOUND_MESSAGE, HttpStatus.NOT_FOUND));
+        User user = existing(token);
         identityProvider.rename(user.getKeycloakId(), dto.firstName(), dto.lastName());
         user.rename(dto.firstName(), dto.lastName());
-        return userMapper.toResponseDto(userRepository.save(user));
+        return userMapper.toResponseDto(userRepository.save(user), pictures);
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDto changeCurrentUserPicture(Jwt token, @Nullable MultipartFile picture, PictureCrop crop) {
+        User user = existing(token);
+        pictures.deleteAfterCommit(user.replacePicture(pictures.store(picture, crop)));
+        return userMapper.toResponseDto(userRepository.save(user), pictures);
+    }
+
+    @Override
+    @Transactional
+    public void removeCurrentUserPicture(Jwt token) {
+        User user = existing(token);
+        pictures.deleteAfterCommit(user.replacePicture(null));
+        userRepository.save(user);
+    }
+
+    private User existing(Jwt token) {
+        return userRepository.findByKeycloakIdWithRoles(subject(token))
+            .orElseThrow(() -> new ApiException(USER_NOT_FOUND_MESSAGE, HttpStatus.NOT_FOUND));
+    }
+
+    /**
+     * Whether the account was changed here after the token was issued. Such a token still carries what the account had
+     * before, a name for instance, and would bring it back until it expires.
+     */
+    private static boolean changedSince(User user, Jwt token) {
+        LocalDateTime changedAt = user.getUpdatedAt();
+        Instant issuedAt = token.getIssuedAt();
+        return changedAt != null && issuedAt != null
+                && changedAt.isAfter(LocalDateTime.ofInstant(issuedAt, ZoneId.systemDefault()));
     }
 
     private static List<RoleType> realmRoles(Jwt token) {

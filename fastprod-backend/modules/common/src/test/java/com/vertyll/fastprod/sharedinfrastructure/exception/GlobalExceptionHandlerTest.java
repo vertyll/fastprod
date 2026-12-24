@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -15,6 +16,8 @@ import org.springframework.security.authentication.LockedException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import static java.util.Objects.requireNonNull;
 
@@ -112,6 +115,16 @@ class GlobalExceptionHandlerTest {
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), problem.getStatus());
         assertEquals("errors.common.unexpected", problem.getDetail());
+    }
+
+    @Test
+    void whatTheRequestGotWrongIsNoServerError() {
+        assertEquals(400, handler.handleUnreadableRequest(new IllegalArgumentException("unreadable")).getStatus());
+        assertEquals(
+            404,
+            handler.handleNoResource(new NoResourceFoundException(HttpMethod.GET, "/missing", "missing")).getStatus()
+        );
+        assertEquals(413, handler.handleTooLargeUpload(new MaxUploadSizeExceededException(1)).getStatus());
     }
 
     private static Map<?, ?> errorsOf(ProblemDetail problem) {
