@@ -1,4 +1,4 @@
-<ui-dialog [heading]="'translations.edit' | translate" [closeLabel]="'common.close' | translate">
+<ui-dialog [heading]="'translations.edit' | translate">
   <form id="translation" [formGroup]="form" (ngSubmit)="save()">
     <p class="key">{{ translation.key }}</p>
     @for (language of languages; track language.code) {

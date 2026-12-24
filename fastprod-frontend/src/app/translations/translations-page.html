@@ -42,7 +42,7 @@
     </ng-template>
   </ui-table-bar>
   @if (found.length) {
-    <ui-loading [active]="resource.isLoading()" [label]="'common.loading' | translate">
+    <ui-loading [active]="resource.isLoading()">
       <ui-scroll-area framed [label]="'translations.title' | translate">
         <table uiTable striped>
           <thead>

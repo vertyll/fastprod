@@ -79,7 +79,7 @@
         }
       </ui-table-bar>
       @if (page.content.length) {
-        <ui-loading [active]="employees.isLoading()" [label]="'common.loading' | translate">
+        <ui-loading [active]="employees.isLoading()">
           <ui-scroll-area framed [label]="'employees.title' | translate">
             <table uiTable striped>
               <thead>

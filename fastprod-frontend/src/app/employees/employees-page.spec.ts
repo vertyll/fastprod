@@ -7,6 +7,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { UiDialogs } from '@vertyll/ui/dialog';
 import { Role } from '../core/session/role';
 import { Session } from '../core/session/session';
+import { uiTexts } from '../core/ui-texts';
 import { EmployeesPage } from './employees-page';
 
 const ADA = {
@@ -26,6 +27,7 @@ describe('EmployeesPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTranslateService(),
+        uiTexts,
         provideRouter([{ path: 'employees', component: EmployeesPage }]),
       ],
     });
