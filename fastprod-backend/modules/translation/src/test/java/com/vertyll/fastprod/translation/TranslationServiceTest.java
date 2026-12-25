@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.vertyll.fastprod.sharedinfrastructure.enums.Language;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -79,29 +80,27 @@ class TranslationServiceTest {
         assertEquals(KEY, response.key());
         assertEquals(DEFAULTS, response.messages());
         assertEquals(DEFAULTS, response.defaults());
-        assertFalse(response.customized());
+        assertEquals(List.of(), response.customized());
         assertEquals(CREATED, response.updatedAt());
     }
 
     @Test
     void anEditedMessageIsKeptAndMarkedCustomized() {
         stored();
-        LocalizedText edited = new LocalizedText("Cześć {name}", "Hi {name}");
 
-        TranslationResponse response = service.update(KEY, edited);
+        TranslationResponse response = service.customize(KEY, "pl", "Cześć {name}");
 
-        assertEquals(edited, response.messages());
+        assertEquals(new LocalizedText("Cześć {name}", "Hello {name}"), response.messages());
         assertEquals(DEFAULTS, response.defaults());
-        assertTrue(response.customized());
+        assertEquals(List.of("pl"), response.customized());
         assertEquals(NOW, response.updatedAt());
     }
 
     @Test
     void aMessageThatIsNoValidIcuIsRefused() {
         stored();
-        LocalizedText broken = new LocalizedText("Witaj {name", "Hello {name}");
 
-        ApiException exception = assertThrows(ApiException.class, () -> service.update(KEY, broken));
+        ApiException exception = assertThrows(ApiException.class, () -> service.customize(KEY, "pl", "Witaj {name"));
 
         assertEquals(TranslationService.INVALID_MESSAGE, exception.getMessage());
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
@@ -110,9 +109,9 @@ class TranslationServiceTest {
     @Test
     void aPlaceholderTheDefaultDoesNotHaveIsRefused() {
         stored();
-        LocalizedText unknown = new LocalizedText("Witaj {name}", "Hello {name} {surname}");
 
-        ApiException exception = assertThrows(ApiException.class, () -> service.update(KEY, unknown));
+        ApiException exception =
+                assertThrows(ApiException.class, () -> service.customize(KEY, "en", "Hello {name} {surname}"));
 
         assertEquals(TranslationService.UNKNOWN_PLACEHOLDERS, exception.getMessage());
     }
@@ -120,9 +119,9 @@ class TranslationServiceTest {
     @Test
     void aPluralWithoutEveryFormOfItsLanguageIsRefused() {
         stored();
-        LocalizedText halfInflected = new LocalizedText("{name, plural, one {#} other {#}}", "Hello {name}");
+        String halfInflected = "{name, plural, one {#} other {#}}";
 
-        ApiException exception = assertThrows(ApiException.class, () -> service.update(KEY, halfInflected));
+        ApiException exception = assertThrows(ApiException.class, () -> service.customize(KEY, "pl", halfInflected));
 
         assertEquals(TranslationService.PLURAL_FORMS, exception.getMessage());
         assertEquals(Map.of("language", "pl", "forms", "one, few, many, other"), exception.getArgs());
@@ -131,19 +130,18 @@ class TranslationServiceTest {
     @Test
     void aRefusedEditChangesNothing() {
         TranslationEntity entity = stored();
-        LocalizedText broken = new LocalizedText("Witaj {name", "Hello {name}");
 
-        assertThrows(ApiException.class, () -> service.update(KEY, broken));
+        assertThrows(ApiException.class, () -> service.customize(KEY, "pl", "Witaj {name"));
 
         assertEquals(DEFAULTS, entity.messages());
-        assertFalse(entity.isCustomized());
+        assertFalse(entity.in(Language.PL).isCustomized());
     }
 
     @Test
     void aMissingTranslationCannotBeEdited() {
         when(repository.findById(KEY)).thenReturn(Optional.empty());
 
-        ApiException exception = assertThrows(ApiException.class, () -> service.update(KEY, DEFAULTS));
+        ApiException exception = assertThrows(ApiException.class, () -> service.customize(KEY, "pl", "Witaj {name}"));
 
         assertEquals(TranslationService.TRANSLATION_NOT_FOUND, exception.getMessage());
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
@@ -153,10 +151,9 @@ class TranslationServiceTest {
     void aLegalTextIsNeitherEditedNorReset() {
         TranslationEntity terms = new TranslationEntity(LEGAL_KEY, DEFAULTS, CREATED);
         when(repository.findById(LEGAL_KEY)).thenReturn(Optional.of(terms));
-        LocalizedText edited = new LocalizedText("Cześć {name}", "Hi {name}");
 
-        ApiException edit = assertThrows(ApiException.class, () -> service.update(LEGAL_KEY, edited));
-        ApiException reset = assertThrows(ApiException.class, () -> service.reset(LEGAL_KEY));
+        ApiException edit = assertThrows(ApiException.class, () -> service.customize(LEGAL_KEY, "pl", "Cześć {name}"));
+        ApiException reset = assertThrows(ApiException.class, () -> service.reset(LEGAL_KEY, "pl"));
 
         assertEquals(TranslationService.TRANSLATION_LOCKED, edit.getMessage());
         assertEquals(HttpStatus.CONFLICT, edit.getStatus());
@@ -167,24 +164,25 @@ class TranslationServiceTest {
     @Test
     void synchronizingTakesBackAnEarlierEditOfALegalText() {
         TranslationEntity terms = new TranslationEntity(LEGAL_KEY, DEFAULTS, CREATED);
-        terms.customize(new LocalizedText("Cześć {name}", "Hi {name}"), CREATED);
+        terms.customize(Language.PL, "Cześć {name}", CREATED);
         when(repository.findAll()).thenReturn(List.of(terms));
 
         service.synchronize(Map.of(LEGAL_KEY, DEFAULTS));
 
         assertEquals(DEFAULTS, terms.messages());
-        assertFalse(terms.isCustomized());
+        assertFalse(terms.in(Language.PL).isCustomized());
     }
 
     @Test
-    void resettingBringsTheDefaultsBack() {
+    void resettingBringsTheDefaultOfOneLanguageBack() {
         TranslationEntity entity = stored();
-        service.update(KEY, new LocalizedText("Cześć {name}", "Hi {name}"));
+        service.customize(KEY, "pl", "Cześć {name}");
+        service.customize(KEY, "en", "Hi {name}");
 
-        service.reset(KEY);
+        service.reset(KEY, "pl");
 
-        assertEquals(DEFAULTS, entity.messages());
-        assertFalse(entity.isCustomized());
+        assertEquals(new LocalizedText("Witaj {name}", "Hi {name}"), entity.messages());
+        assertEquals(List.of("en"), TranslationResponse.of(entity).customized());
         assertEquals(NOW, entity.getUpdatedAt());
     }
 
@@ -230,16 +228,40 @@ class TranslationServiceTest {
     @Test
     void synchronizingKeepsWhatAnAdministratorEdited() {
         TranslationEntity entity = new TranslationEntity(KEY, DEFAULTS, CREATED);
-        LocalizedText edited = new LocalizedText("Cześć {name}", "Hi {name}");
-        entity.customize(edited, CREATED);
+        entity.customize(Language.PL, "Cześć {name}", CREATED);
         when(repository.findAll()).thenReturn(List.of(entity));
         LocalizedText newDefaults = new LocalizedText("Dzień dobry {name}", "Good day {name}");
 
         service.synchronize(Map.of(KEY, newDefaults));
 
-        assertEquals(edited, entity.messages());
+        assertEquals(new LocalizedText("Cześć {name}", "Good day {name}"), entity.messages());
         assertEquals(newDefaults, entity.defaults());
-        assertTrue(entity.isCustomized());
+        assertTrue(entity.in(Language.PL).isCustomized());
+        assertFalse(entity.in(Language.EN).isCustomized());
+    }
+
+    @Test
+    void anEditIsOutdatedOnceItsDefaultHasChangedUntilItIsKept() {
+        TranslationEntity entity = stored();
+        when(repository.findAll()).thenReturn(List.of(entity));
+        service.customize(KEY, "pl", "Cześć {name}");
+
+        service.synchronize(Map.of(KEY, new LocalizedText("Dzień dobry {name}", "Good day {name}")));
+
+        assertEquals(Map.of("pl", "Witaj {name}"), TranslationResponse.of(entity).outdated());
+        assertEquals(Map.of(), service.customize(KEY, "pl", "Cześć {name}").outdated());
+        assertEquals(List.of("pl"), TranslationResponse.of(entity).customized());
+    }
+
+    @Test
+    void anEditTheNewDefaultSaysTooIsNoCustomization() {
+        TranslationEntity entity = new TranslationEntity(KEY, DEFAULTS, CREATED);
+        entity.customize(Language.PL, "Cześć {name}", CREATED);
+        when(repository.findAll()).thenReturn(List.of(entity));
+
+        service.synchronize(Map.of(KEY, new LocalizedText("Cześć {name}", "Hello {name}")));
+
+        assertFalse(entity.in(Language.PL).isCustomized());
     }
 
     @Test
@@ -249,30 +271,28 @@ class TranslationServiceTest {
         when(repository.findById(KEY)).thenReturn(Optional.of(entity));
         assertEquals(Map.of(), service.messages("pl"));
 
-        LocalizedText misspelled = new LocalizedText("Cześć {imie}", "Hi {name}");
         assertEquals(
             TranslationService.UNKNOWN_PLACEHOLDERS,
-            assertThrows(ApiException.class, () -> service.update(KEY, misspelled)).getMessage()
+            assertThrows(ApiException.class, () -> service.customize(KEY, "pl", "Cześć {imie}")).getMessage()
         );
-        LocalizedText emptied = new LocalizedText("Cześć {name}", " ");
         assertEquals(
             TranslationService.EMPTY_MESSAGE,
-            assertThrows(ApiException.class, () -> service.update(KEY, emptied)).getMessage()
+            assertThrows(ApiException.class, () -> service.customize(KEY, "pl", " ")).getMessage()
         );
-        service.update(KEY, new LocalizedText("Cześć {name}", "Hi {name}"));
+        service.customize(KEY, "pl", "Cześć {name}");
         service.synchronize(Map.of(KEY, new LocalizedText("", "Hello {name}")));
 
         assertEquals(new LocalizedText("Cześć {name}", "Hello {name}"), entity.messages());
-        assertTrue(entity.isCustomized());
+        assertTrue(entity.in(Language.PL).isCustomized());
     }
 
     @Test
     void anEditEqualToTheDefaultsIsNoCustomization() {
         TranslationEntity entity = new TranslationEntity(KEY, DEFAULTS, CREATED);
 
-        entity.customize(DEFAULTS, NOW);
+        entity.customize(Language.PL, DEFAULTS.pl(), NOW);
 
-        assertFalse(entity.isCustomized());
+        assertFalse(entity.in(Language.PL).isCustomized());
     }
 
     @Test
@@ -308,7 +328,7 @@ class TranslationServiceTest {
 
         assertEquals(new TranslationImportResponse(1, 0), response);
         assertEquals(new LocalizedText("Cześć {name}", "Hi {name}"), entity.messages());
-        assertTrue(entity.isCustomized());
+        assertTrue(entity.in(Language.PL).isCustomized());
     }
 
     @Test
@@ -318,7 +338,7 @@ class TranslationServiceTest {
         MultipartFile exported = new MockMultipartFile("file", service.exportSpreadsheet());
 
         assertEquals(new TranslationImportResponse(0, 1), service.importSpreadsheet(exported));
-        assertFalse(entity.isCustomized());
+        assertFalse(entity.in(Language.PL).isCustomized());
     }
 
     private TranslationEntity catalog() {

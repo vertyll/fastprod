@@ -6,6 +6,7 @@ import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -45,8 +46,7 @@ class TranslationService {
 
     @Transactional(readOnly = true)
     Map<String, String> messages(String languageCode) {
-        Language language = Language.fromCode(languageCode)
-            .orElseThrow(() -> new ApiException(LANGUAGE_NOT_FOUND, HttpStatus.NOT_FOUND));
+        Language language = languageOf(languageCode);
         return repository.findAll()
             .stream()
             .filter(entity -> entity.messages().has(language))
@@ -65,41 +65,42 @@ class TranslationService {
         return repository.findAll(Sort.by("key")).stream().map(TranslationResponse::of).toList();
     }
 
+    /** Words the text of one language; the wording it has already, given again, is confirmed against a new default. */
     @Transactional
-    TranslationResponse update(String key, LocalizedText messages) {
+    TranslationResponse customize(String key, String languageCode, String message) {
         TranslationEntity entity = findUnlocked(key);
-        for (Language language : Language.values()) {
-            String message = messages.in(language);
-            if (message.isBlank() && entity.defaults().has(language)) {
-                throw new ApiException(EMPTY_MESSAGE, HttpStatus.BAD_REQUEST, Map.of(LANGUAGE, language.code()));
-            }
-            if (!IcuMessages.isValid(message)) {
-                throw new ApiException(INVALID_MESSAGE, HttpStatus.BAD_REQUEST, Map.of(LANGUAGE, language.code()));
-            }
-            IcuMessages.requiredPluralForms(language.code(), message).ifPresent(forms -> {
-                throw new ApiException(
-                    PLURAL_FORMS,
-                    HttpStatus.BAD_REQUEST,
-                    Map.of(LANGUAGE, language.code(), "forms", forms)
-                );
-            });
-            Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(message));
-            unknown.removeAll(entity.defaults().placeholders());
-            if (!unknown.isEmpty()) {
-                throw new ApiException(
-                    UNKNOWN_PLACEHOLDERS,
-                    HttpStatus.BAD_REQUEST,
-                    Map.of(LANGUAGE, language.code(), "placeholders", String.join(", ", unknown))
-                );
-            }
+        Language language = languageOf(languageCode);
+        if (message.isBlank()) {
+            throw new ApiException(EMPTY_MESSAGE, HttpStatus.BAD_REQUEST, Map.of(LANGUAGE, language.code()));
         }
-        entity.customize(messages, Instant.now(clock));
+        if (!IcuMessages.isValid(message)) {
+            throw new ApiException(INVALID_MESSAGE, HttpStatus.BAD_REQUEST, Map.of(LANGUAGE, language.code()));
+        }
+        IcuMessages.requiredPluralForms(language.code(), message).ifPresent(forms -> {
+            throw new ApiException(
+                PLURAL_FORMS,
+                HttpStatus.BAD_REQUEST,
+                Map.of(LANGUAGE, language.code(), "forms", forms)
+            );
+        });
+        Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(message));
+        unknown.removeAll(entity.defaults().placeholders());
+        if (!unknown.isEmpty()) {
+            throw new ApiException(
+                UNKNOWN_PLACEHOLDERS,
+                HttpStatus.BAD_REQUEST,
+                Map.of(LANGUAGE, language.code(), "placeholders", String.join(", ", unknown))
+            );
+        }
+        entity.customize(language, message, Instant.now(clock));
         return TranslationResponse.of(entity);
     }
 
     @Transactional
-    void reset(String key) {
-        findUnlocked(key).reset(Instant.now(clock));
+    TranslationResponse reset(String key, String languageCode) {
+        TranslationEntity entity = findUnlocked(key);
+        entity.reset(languageOf(languageCode), Instant.now(clock));
+        return TranslationResponse.of(entity);
     }
 
     @Transactional(readOnly = true)
@@ -125,8 +126,11 @@ class TranslationService {
         int updated = 0;
         for (TranslationRow row : rows) {
             TranslationEntity translation = requireNonNull(current.get(row.key()));
-            if (!translation.messages().equals(row.messages())) {
-                translation.customize(row.messages(), now);
+            List<Language> changed = Arrays.stream(Language.values())
+                .filter(language -> !translation.messages().in(language).equals(row.messages().in(language)))
+                .toList();
+            changed.forEach(language -> translation.customize(language, row.messages().in(language), now));
+            if (!changed.isEmpty()) {
                 updated++;
             }
         }
@@ -155,6 +159,10 @@ class TranslationService {
             }
         });
         repository.deleteAll(existing.values());
+    }
+
+    private static Language languageOf(String code) {
+        return Language.fromCode(code).orElseThrow(() -> new ApiException(LANGUAGE_NOT_FOUND, HttpStatus.NOT_FOUND));
     }
 
     private TranslationEntity findUnlocked(String key) {
