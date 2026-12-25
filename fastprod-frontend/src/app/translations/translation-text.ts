@@ -20,7 +20,7 @@ import { UiAlert } from '@vertyll/ui/alert';
 import { UiButton } from '@vertyll/ui/button';
 import { UiField, UiInput } from '@vertyll/ui/field';
 import { UiToasts } from '@vertyll/ui/toast';
-import { finalize, map, Observable, switchMap } from 'rxjs';
+import { finalize, Observable } from 'rxjs';
 import { API } from '../core/api';
 import { Message } from '../core/errors/api-error';
 import { IcuPattern } from '../core/i18n/icu-pattern';
@@ -157,18 +157,14 @@ export class TranslationText {
   private keep(change: Observable<Translation>, busy: WritableSignal<boolean>, done: string): void {
     this.refusal.clear();
     busy.set(true);
-    change
-      .pipe(
-        switchMap(translation => this.choice.reload().pipe(map(() => translation))),
-        finalize(() => busy.set(false)),
-      )
-      .subscribe({
-        next: translation => {
-          this.tried.set(false);
-          this.kept.emit(translation);
-          this.toasts.show({ text: this.translate.instant(done), tone: 'success' });
-        },
-        error: (error: unknown) => this.refusal.take(error),
-      });
+    change.pipe(finalize(() => busy.set(false))).subscribe({
+      next: translation => {
+        this.tried.set(false);
+        this.kept.emit(translation);
+        this.toasts.show({ text: this.translate.instant(done), tone: 'success' });
+        this.choice.reload().subscribe();
+      },
+      error: (error: unknown) => this.refusal.take(error),
+    });
   }
 }
