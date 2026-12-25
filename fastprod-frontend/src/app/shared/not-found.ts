@@ -4,6 +4,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { UiButton } from '@vertyll/ui/button';
 import { UiEmptyState } from '@vertyll/ui/empty-state';
 
+const PAGE = 'errors.page.notFound';
+
 /** Says that there is nothing at this address, and leads back to the first page. */
 @Component({
   selector: 'app-not-found',
@@ -16,6 +18,6 @@ import { UiEmptyState } from '@vertyll/ui/empty-state';
   `,
 })
 export class NotFound {
-  /** What is missing, as a key of the catalogue. */
-  readonly heading = input('errors.page.notFound');
+  /** What is missing, as a key of the catalogue. The router, binding a route's inputs, gives `undefined` for none. */
+  readonly heading = input(PAGE, { transform: (key: string | undefined) => key ?? PAGE });
 }
