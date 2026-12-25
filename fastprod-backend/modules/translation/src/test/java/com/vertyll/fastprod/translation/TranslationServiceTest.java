@@ -243,6 +243,30 @@ class TranslationServiceTest {
     }
 
     @Test
+    void aTextShippedInOneLanguageIsFilledInAndTheOtherStillFollowsItsDefault() {
+        TranslationEntity entity = new TranslationEntity(KEY, new LocalizedText("", "Hi {name}"), CREATED);
+        when(repository.findAll()).thenReturn(List.of(entity));
+        when(repository.findById(KEY)).thenReturn(Optional.of(entity));
+        assertEquals(Map.of(), service.messages("pl"));
+
+        LocalizedText misspelled = new LocalizedText("Cześć {imie}", "Hi {name}");
+        assertEquals(
+            TranslationService.UNKNOWN_PLACEHOLDERS,
+            assertThrows(ApiException.class, () -> service.update(KEY, misspelled)).getMessage()
+        );
+        LocalizedText emptied = new LocalizedText("Cześć {name}", " ");
+        assertEquals(
+            TranslationService.EMPTY_MESSAGE,
+            assertThrows(ApiException.class, () -> service.update(KEY, emptied)).getMessage()
+        );
+        service.update(KEY, new LocalizedText("Cześć {name}", "Hi {name}"));
+        service.synchronize(Map.of(KEY, new LocalizedText("", "Hello {name}")));
+
+        assertEquals(new LocalizedText("Cześć {name}", "Hello {name}"), entity.messages());
+        assertTrue(entity.isCustomized());
+    }
+
+    @Test
     void anEditEqualToTheDefaultsIsNoCustomization() {
         TranslationEntity entity = new TranslationEntity(KEY, DEFAULTS, CREATED);
 

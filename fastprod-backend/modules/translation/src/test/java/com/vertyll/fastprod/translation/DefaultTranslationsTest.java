@@ -1,10 +1,13 @@
 package com.vertyll.fastprod.translation;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+
+import com.vertyll.fastprod.sharedinfrastructure.enums.Language;
 
 import com.ibm.icu.text.MessageFormat;
 
@@ -21,13 +24,33 @@ class DefaultTranslationsTest {
     private static final Map<String, LocalizedText> CATALOGUE = DefaultTranslations.load(JsonMapper.builder().build());
 
     @Test
-    void loadsBothLanguagesWithTheSameKeysAndValidIcu() {
+    void loadsValidIcuWithTheSamePlaceholdersInBothLanguages() {
         assertFalse(CATALOGUE.isEmpty());
-        CATALOGUE.forEach((key, text) -> {
-            assertTrue(IcuMessages.isValid(text.pl()), key);
-            assertTrue(IcuMessages.isValid(text.en()), key);
-            assertEquals(IcuMessages.placeholders(text.pl()), IcuMessages.placeholders(text.en()), key);
-        });
+        assertTrue(
+            CATALOGUE.values()
+                .stream()
+                .allMatch(text -> IcuMessages.isValid(text.pl()) && IcuMessages.isValid(text.en()))
+        );
+        List<String> differing = CATALOGUE.entrySet()
+            .stream()
+            .filter(entry -> entry.getValue().has(Language.PL) && entry.getValue().has(Language.EN))
+            .filter(
+                entry -> !IcuMessages.placeholders(entry.getValue().pl())
+                    .equals(IcuMessages.placeholders(entry.getValue().en()))
+            )
+            .map(Map.Entry::getKey)
+            .toList();
+        assertEquals(List.of(), differing);
+    }
+
+    @Test
+    void aTextNobodyMayChangeIsInEveryLanguage() {
+        CATALOGUE.forEach(
+            (
+                key,
+                text
+            ) -> assertTrue(!DefaultTranslations.isLocked(key) || (text.has(Language.PL) && text.has(Language.EN)), key)
+        );
     }
 
     @Test

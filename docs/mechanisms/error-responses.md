@@ -26,5 +26,6 @@ The front-end renders it. `CatalogueLoader` loads the catalog for the chosen lan
 a key with its arguments. In `core/errors/api-error.ts`, `messageOf(error)` is the problem's `{ code, args }`, and
 `fieldErrorsOf(error)` has the message key for each field. An answer without a problem document, such as one of
 nginx's, becomes `errors.common.fileTooLarge` or `errors.common.unavailable` by its status, and
-`errors.common.unexpected` otherwise. The same catalog holds every label, so a new error or a new label is a new key in
-both files, never a sentence in the code.
+`errors.common.unexpected` otherwise. The same catalog holds every label, so a new error or a new label is a new key,
+never a sentence in the code: [Translation
+catalog](../../fastprod-backend/docs/mechanisms/translation-catalog.md).

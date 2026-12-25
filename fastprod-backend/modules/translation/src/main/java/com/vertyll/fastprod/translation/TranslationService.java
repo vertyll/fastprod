@@ -35,6 +35,7 @@ class TranslationService {
     static final String TRANSLATION_NOT_FOUND = "errors.translation.notFound";
     static final String TRANSLATION_LOCKED = "errors.translation.locked";
     static final String LANGUAGE_NOT_FOUND = "errors.translation.languageNotFound";
+    static final String EMPTY_MESSAGE = "errors.translation.emptyMessage";
     static final String INVALID_MESSAGE = "errors.translation.invalidMessage";
     static final String PLURAL_FORMS = "errors.translation.pluralForms";
     static final String UNKNOWN_PLACEHOLDERS = "errors.translation.unknownPlaceholders";
@@ -48,6 +49,7 @@ class TranslationService {
             .orElseThrow(() -> new ApiException(LANGUAGE_NOT_FOUND, HttpStatus.NOT_FOUND));
         return repository.findAll()
             .stream()
+            .filter(entity -> entity.messages().has(language))
             .collect(
                 Collectors.toMap(
                     TranslationEntity::getKey,
@@ -68,6 +70,9 @@ class TranslationService {
         TranslationEntity entity = findUnlocked(key);
         for (Language language : Language.values()) {
             String message = messages.in(language);
+            if (message.isBlank() && entity.defaults().has(language)) {
+                throw new ApiException(EMPTY_MESSAGE, HttpStatus.BAD_REQUEST, Map.of(LANGUAGE, language.code()));
+            }
             if (!IcuMessages.isValid(message)) {
                 throw new ApiException(INVALID_MESSAGE, HttpStatus.BAD_REQUEST, Map.of(LANGUAGE, language.code()));
             }
@@ -79,7 +84,7 @@ class TranslationService {
                 );
             });
             Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(message));
-            unknown.removeAll(IcuMessages.placeholders(entity.defaults().in(language)));
+            unknown.removeAll(entity.defaults().placeholders());
             if (!unknown.isEmpty()) {
                 throw new ApiException(
                     UNKNOWN_PLACEHOLDERS,
