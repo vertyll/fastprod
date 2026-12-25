@@ -108,7 +108,6 @@ export class EmployeesPage {
   protected readonly status = queryListSignal('status', { isValid: value => STATUSES.has(value) });
   protected readonly sorting = sortQuery(['firstName', 'email']);
   protected readonly paging = pageQuery();
-  protected readonly narrowed = computed(() => !!this.find() || !!this.roles().length || !!this.status().length);
 
   protected readonly roleOptions = computed(() =>
     ROLES.map(role => ({ value: role as string, label: this.translate.instant(`roles.${role}`) as string })),
@@ -158,14 +157,6 @@ export class EmployeesPage {
 
   protected sort(sort: UiSort | null): void {
     this.narrow(() => this.sorting.set(sort));
-  }
-
-  protected clear(): void {
-    this.narrow(() => {
-      this.find.set('');
-      this.roles.set([]);
-      this.status.set([]);
-    });
   }
 
   protected async delete(employee: Person): Promise<void> {

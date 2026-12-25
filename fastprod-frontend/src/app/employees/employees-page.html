@@ -24,7 +24,7 @@
         <ng-icon name="heroArrowPath" size="20" />
       </button>
     </ui-page-header>
-    <ui-filter-bar>
+    <ui-filter-bar shape="field">
       <app-search-field
         uiFilterSearch
         [label]="'employees.search' | translate"
@@ -47,9 +47,6 @@
         [value]="status()"
         (valueChange)="narrow(status.set.bind(status, $event))"
       />
-      <button uiButton type="button" appearance="text" [disabled]="!narrowed()" (click)="clear()">
-        {{ 'employees.filters.clear' | translate }}
-      </button>
     </ui-filter-bar>
     @if (employees.error(); as error) {
       <app-load-failure [error]="error" (retry)="employees.reload()" />

@@ -2,6 +2,7 @@ import { computed, inject, type Provider, type Signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import {
   provideUiDialogTexts,
+  provideUiFilterBarTexts,
   provideUiLoadingTexts,
   provideUiPaginatorTexts,
   provideUiPreviewTexts,
@@ -20,6 +21,14 @@ function translated<T>(read: (translate: Translate) => T): () => Signal<T> {
 /** The texts of the library's components that are the same wherever they stand. */
 export const uiTexts: Provider[] = [
   provideUiDialogTexts(translated(translate => ({ closeLabel: translate('common.close') }))),
+  provideUiFilterBarTexts(
+    translated(translate => ({
+      filtersLabel: translate('common.filters.label'),
+      clearAllLabel: translate('common.filters.clear'),
+      doneLabel: translate('common.filters.show'),
+      removeText: (filter: string) => translate('common.filters.remove', { filter }),
+    })),
+  ),
   provideUiLoadingTexts(translated(translate => ({ label: translate('common.loading') }))),
   provideUiPaginatorTexts(
     translated(translate => ({
