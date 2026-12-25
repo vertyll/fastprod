@@ -7,6 +7,7 @@ public record TranslationResponse(
     LocalizedText messages,
     LocalizedText defaults,
     boolean customized,
+    boolean locked,
     Instant updatedAt
 ) {
 
@@ -16,6 +17,7 @@ public record TranslationResponse(
             entity.messages(),
             entity.defaults(),
             entity.isCustomized(),
+            entity.isLocked(),
             entity.getUpdatedAt()
         );
     }

@@ -9,10 +9,17 @@ import { UiField, UiInput } from '@vertyll/ui/field';
 import { UiToasts } from '@vertyll/ui/toast';
 import { finalize, Observable, switchMap } from 'rxjs';
 import { API } from '../core/api';
-import { LanguageChoice } from '../core/i18n/language-choice';
+import { Message } from '../core/errors/api-error';
+import { IcuPattern } from '../core/i18n/icu-pattern';
+import { Language, LanguageChoice } from '../core/i18n/language-choice';
 import { FormFailure } from '../shared/form-failure';
 import { Refusal } from '../shared/refusal';
 import { LocalizedText, Translation } from './translation';
+
+const EXAMPLES: Record<Language, string> = {
+  pl: '{count, plural, one {# zadanie} few {# zadania} many {# zadań} other {# zadania}}',
+  en: '{count, plural, one {# item} other {# items}}',
+};
 
 /** Words one text in both languages, or gives it back its default; closes with `true` once it is kept. */
 @Component({
@@ -29,7 +36,7 @@ export class EditTranslation {
 
   protected readonly dialog = inject<DialogRef<boolean>>(DialogRef);
   protected readonly translation = inject<Translation>(DIALOG_DATA);
-  protected readonly example = '{count, plural, one {# item} other {# items}}';
+  protected readonly example = EXAMPLES[this.language.current()];
   protected readonly languages = [
     { code: 'pl', label: 'translations.polish' },
     { code: 'en', label: 'translations.english' },
@@ -51,15 +58,17 @@ export class EditTranslation {
     if (!this.tried()) {
       return undefined;
     }
-    const key = this.form.controls[language].invalid
-      ? 'validation.translation.required'
-      : this.refusal.of(`messages.${language}`);
-    return key && this.translate.instant(key);
+    const mistake = this.mistakeIn(language);
+    if (mistake) {
+      return this.translate.instant(mistake.code, mistake.args);
+    }
+    const refused = this.refusal.of(`messages.${language}`);
+    return refused && this.translate.instant(refused);
   }
 
   protected save(): void {
     this.tried.set(true);
-    if (this.form.valid) {
+    if (this.languages.every(({ code }) => !this.mistakeIn(code))) {
       this.saving.set(true);
       this.keep(this.http.put(this.url, { messages: this.form.getRawValue() }), 'translations.saved');
     }
@@ -68,6 +77,27 @@ export class EditTranslation {
   protected reset(): void {
     this.resetting.set(true);
     this.keep(this.http.delete(`${this.url}/customization`), 'translations.resetDone');
+  }
+
+  /** What is wrong with the text, by the rules the back end keeps too, so a text it would refuse is not sent. */
+  private mistakeIn(language: keyof LocalizedText): Message | undefined {
+    const { value, invalid } = this.form.controls[language];
+    if (invalid || !value.trim()) {
+      return { code: 'validation.translation.required' };
+    }
+    const pattern = IcuPattern.parse(value, language);
+    if (!pattern) {
+      return { code: 'errors.translation.invalidMessage', args: { language } };
+    }
+    const forms = pattern.requiredPluralForms();
+    if (forms) {
+      return { code: 'errors.translation.pluralForms', args: { language, forms } };
+    }
+    const known = IcuPattern.parse(this.translation.defaults[language], language)?.arguments() ?? new Set<string>();
+    const unknown = [...pattern.arguments()].filter(name => !known.has(name));
+    return unknown.length > 0
+      ? { code: 'errors.translation.unknownPlaceholders', args: { language, placeholders: unknown.join(', ') } }
+      : undefined;
   }
 
   private keep(change: Observable<unknown>, done: string): void {

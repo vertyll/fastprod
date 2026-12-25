@@ -7,6 +7,7 @@ dependencies {
 
     api(libs.bundles.spring.boot.starters.common)
     implementation(libs.icu4j)
+    implementation(libs.poi.ooxml)
 
     compileOnly(libs.lombok)
 

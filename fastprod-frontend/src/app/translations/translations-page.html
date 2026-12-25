@@ -1,4 +1,13 @@
-<ui-page-header [heading]="'translations.title' | translate" />
+<ui-page-header [heading]="'translations.title' | translate">
+  {{ 'translations.spreadsheet.hint' | translate }}
+  <a uiButton uiPageActions appearance="outlined" download [href]="exportUrl">
+    <ng-icon name="heroArrowDownTray" size="18" />{{ 'translations.spreadsheet.export' | translate }}
+  </a>
+  <button uiButton uiPageActions type="button" appearance="outlined" [loading]="importing()" (click)="file.click()">
+    <ng-icon name="heroArrowUpTray" size="18" />{{ 'translations.spreadsheet.import' | translate }}
+  </button>
+</ui-page-header>
+<input #file hidden type="file" [accept]="spreadsheets" (change)="import(file)" />
 <ui-filter-bar>
   <app-search-field
     uiFilterSearch
@@ -91,17 +100,29 @@
                 </td>
                 <td uiTableCell="actions" uiTableSticky="end">
                   <ui-table-actions>
-                    <button
-                      uiButton
-                      iconOnly
-                      type="button"
-                      appearance="text"
-                      [attr.aria-label]="'translations.edit.title' | translate: { key: translation.key }"
-                      [uiTooltip]="'common.edit' | translate"
-                      (click)="edit(translation)"
-                    >
-                      <ng-icon name="heroPencilSquare" size="18" />
-                    </button>
+                    @if (translation.locked) {
+                      <span
+                        class="locked"
+                        role="img"
+                        tabindex="0"
+                        [attr.aria-label]="'translations.locked' | translate"
+                        [uiTooltip]="'translations.locked' | translate"
+                      >
+                        <ng-icon name="heroLockClosed" size="18" />
+                      </span>
+                    } @else {
+                      <button
+                        uiButton
+                        iconOnly
+                        type="button"
+                        appearance="text"
+                        [attr.aria-label]="'translations.edit.title' | translate: { key: translation.key }"
+                        [uiTooltip]="'common.edit' | translate"
+                        (click)="edit(translation)"
+                      >
+                        <ng-icon name="heroPencilSquare" size="18" />
+                      </button>
+                    }
                   </ui-table-actions>
                 </td>
               </tr>

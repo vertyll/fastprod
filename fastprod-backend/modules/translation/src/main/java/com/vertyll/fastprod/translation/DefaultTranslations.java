@@ -21,7 +21,15 @@ final class DefaultTranslations {
     private static final TypeReference<Map<String, String>> MESSAGES = new TypeReference<>() {
     };
 
+    /** The terms and the privacy policy, whose wording and date change only together, in the code. */
+    private static final String LEGAL_TEXTS = "legal.";
+
     private DefaultTranslations() {
+    }
+
+    /** Whether nobody may word the text differently, not even an administrator. */
+    static boolean isLocked(String key) {
+        return key.startsWith(LEGAL_TEXTS);
     }
 
     static Map<String, LocalizedText> load(ObjectMapper mapper) {
@@ -45,7 +53,8 @@ final class DefaultTranslations {
             LocalizedText text =
                     new LocalizedText(message(byLanguage, Language.PL, key), message(byLanguage, Language.EN, key));
             for (Language language : Language.values()) {
-                if (!IcuMessages.isValid(text.in(language))) {
+                if (!IcuMessages.isValid(text.in(language))
+                        || IcuMessages.requiredPluralForms(language.code(), text.in(language)).isPresent()) {
                     throw new IllegalStateException("Invalid ICU message " + key + " (" + language.code() + ")");
                 }
             }

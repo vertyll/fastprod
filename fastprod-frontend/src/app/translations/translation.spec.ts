@@ -1,10 +1,12 @@
-import { matching, Translation } from './translation';
+import { HttpErrorResponse } from '@angular/common/http';
+import { matching, rejectionsOf, Translation } from './translation';
 
 const translation = (key: string, pl: string, en: string, customized = false): Translation => ({
   key,
   messages: { pl, en },
   defaults: { pl, en },
   customized,
+  locked: false,
 });
 
 describe('matching', () => {
@@ -20,5 +22,18 @@ describe('matching', () => {
   it('leaves only the changed ones when asked', () => {
     expect(keys('', true)).toEqual(['common.cancel']);
     expect(keys('save', true)).toEqual([]);
+  });
+});
+
+describe('rejectionsOf', () => {
+  const refused = (args: object) =>
+    new HttpErrorResponse({ status: 400, error: { code: 'errors.translation.import.rejected', args } });
+
+  it('is what is wrong with each row, when the back end names them', () => {
+    const rejections = [{ row: 3, key: 'common.save', language: 'pl', code: 'errors.translation.import.emptyMessage' }];
+
+    expect(rejectionsOf(refused({ count: 1, rejections }))).toEqual(rejections);
+    expect(rejectionsOf(refused({ expected: 'key, pl, en' }))).toEqual([]);
+    expect(rejectionsOf(new Error('No network'))).toEqual([]);
   });
 });

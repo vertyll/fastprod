@@ -1,7 +1,13 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroEllipsisVertical, heroPencilSquare } from '@ng-icons/heroicons/outline';
+import {
+  heroArrowDownTray,
+  heroArrowUpTray,
+  heroEllipsisVertical,
+  heroLockClosed,
+  heroPencilSquare,
+} from '@ng-icons/heroicons/outline';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UiBadge } from '@vertyll/ui/badge';
 import { UiButton } from '@vertyll/ui/button';
@@ -25,7 +31,7 @@ import {
 } from '@vertyll/ui/table';
 import { UiToasts } from '@vertyll/ui/toast';
 import { UiTooltip } from '@vertyll/ui/tooltip';
-import { firstValueFrom } from 'rxjs';
+import { finalize, firstValueFrom } from 'rxjs';
 import { API } from '../core/api';
 import { ErrorMessages } from '../core/errors/error-messages';
 import { LanguageChoice } from '../core/i18n/language-choice';
@@ -36,11 +42,13 @@ import { Paginator } from '../shared/paginator';
 import { RowsSkeleton } from '../shared/rows-skeleton';
 import { SearchField } from '../shared/search-field';
 import { EditTranslation } from './edit-translation';
-import { matching, Translation } from './translation';
+import { RejectedImport } from './rejected-import';
+import { matching, rejectionsOf, Translation, TranslationImportResult } from './translation';
 
 const CHANGED = 'changed';
+const TRANSLATIONS = `${API}/admin/translations`;
 
-/** The texts of the application, which an administrator may word differently. */
+/** The texts of the application, which an administrator may word differently unless they are locked. */
 @Component({
   selector: 'app-translations-page',
   imports: [
@@ -70,7 +78,9 @@ const CHANGED = 'changed';
     UiTableSticky,
     UiTooltip,
   ],
-  viewProviders: [provideIcons({ heroEllipsisVertical, heroPencilSquare })],
+  viewProviders: [
+    provideIcons({ heroArrowDownTray, heroArrowUpTray, heroEllipsisVertical, heroLockClosed, heroPencilSquare }),
+  ],
   templateUrl: './translations-page.html',
   styleUrl: './translations-page.css',
 })
@@ -90,7 +100,7 @@ export class TranslationsPage {
   ]);
 
   /** All at once: the catalogue is bounded by the code, and the page searches it in both languages as one types. */
-  protected readonly resource = httpResource<Translation[]>(() => `${API}/admin/translations`);
+  protected readonly resource = httpResource<Translation[]>(() => TRANSLATIONS);
   private readonly all = latest(this.resource);
   protected readonly found = computed(() => {
     const all = this.all();
@@ -109,6 +119,10 @@ export class TranslationsPage {
       .map(({ key }) => key),
   );
   protected readonly selection = rowSelection(this.changed);
+
+  protected readonly exportUrl = `${TRANSLATIONS}/export`;
+  protected readonly spreadsheets = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  protected readonly importing = signal(false);
 
   protected search(text: string): void {
     if (text !== this.find()) {
@@ -130,6 +144,38 @@ export class TranslationsPage {
     });
   }
 
+  /** Takes the texts from a spreadsheet; the back end keeps all of it or, when anything in it is wrong, nothing. */
+  protected import(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    const body = new FormData();
+    body.append('file', file);
+    // Emptied, so that the same file can be chosen again once it was corrected.
+    input.value = '';
+    this.importing.set(true);
+    this.http
+      .post<TranslationImportResult>(`${TRANSLATIONS}/import`, body)
+      .pipe(finalize(() => this.importing.set(false)))
+      .subscribe({
+        next: ({ updated, unchanged }) => {
+          const text = this.translate.instant('translations.spreadsheet.summary', { updated, unchanged });
+          this.toasts.show({ text, tone: 'success' });
+          this.language.reload().subscribe();
+          this.resource.reload();
+        },
+        error: (error: unknown) => {
+          const rejections = rejectionsOf(error);
+          if (rejections.length > 0) {
+            this.dialogs.open(RejectedImport, { data: rejections, width: '64rem' });
+          } else {
+            this.errors.show(error);
+          }
+        },
+      });
+  }
+
   /** Asks once, then gives the chosen texts back their defaults, one after another up to the first refusal. */
   protected async restoreChosen(): Promise<void> {
     const keys = [...this.selection.ids()];
@@ -144,7 +190,7 @@ export class TranslationsPage {
     }
     try {
       for (const key of keys) {
-        await firstValueFrom(this.http.delete(`${API}/admin/translations/${encodeURIComponent(key)}/customization`));
+        await firstValueFrom(this.http.delete(`${TRANSLATIONS}/${encodeURIComponent(key)}/customization`));
       }
       this.toasts.show({ text: this.translate.instant('translations.resetChosen.done'), tone: 'success' });
     } catch (error) {

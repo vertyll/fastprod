@@ -17,3 +17,12 @@
 .choose {
   width: 1px;
 }
+
+/* In the place of the button it stands for, and as large. */
+.locked {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--ui-color-text-muted);
+}

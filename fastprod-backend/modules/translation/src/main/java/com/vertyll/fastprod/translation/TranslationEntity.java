@@ -58,12 +58,17 @@ public class TranslationEntity {
         return new LocalizedText(defaultPl, defaultEn);
     }
 
+    boolean isLocked() {
+        return DefaultTranslations.isLocked(key);
+    }
+
     void refreshDefaults(LocalizedText newDefaults) {
         this.defaultPl = newDefaults.pl();
         this.defaultEn = newDefaults.en();
-        if (!customized) {
+        if (!customized || isLocked()) {
             this.messagePl = newDefaults.pl();
             this.messageEn = newDefaults.en();
+            this.customized = false;
         }
     }
 

@@ -1,31 +1,42 @@
 package com.vertyll.fastprod.translation;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.vertyll.fastprod.sharedinfrastructure.enums.Language;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 
 import lombok.RequiredArgsConstructor;
 
+import static java.util.Objects.requireNonNull;
+
 @Service
 @RequiredArgsConstructor
 class TranslationService {
 
+    private static final String LANGUAGE = "language";
     static final String TRANSLATION_NOT_FOUND = "errors.translation.notFound";
+    static final String TRANSLATION_LOCKED = "errors.translation.locked";
     static final String LANGUAGE_NOT_FOUND = "errors.translation.languageNotFound";
     static final String INVALID_MESSAGE = "errors.translation.invalidMessage";
+    static final String PLURAL_FORMS = "errors.translation.pluralForms";
     static final String UNKNOWN_PLACEHOLDERS = "errors.translation.unknownPlaceholders";
 
     private final TranslationRepository repository;
@@ -54,19 +65,26 @@ class TranslationService {
 
     @Transactional
     TranslationResponse update(String key, LocalizedText messages) {
-        TranslationEntity entity = find(key);
+        TranslationEntity entity = findUnlocked(key);
         for (Language language : Language.values()) {
             String message = messages.in(language);
             if (!IcuMessages.isValid(message)) {
-                throw new ApiException(INVALID_MESSAGE, HttpStatus.BAD_REQUEST, Map.of("language", language.code()));
+                throw new ApiException(INVALID_MESSAGE, HttpStatus.BAD_REQUEST, Map.of(LANGUAGE, language.code()));
             }
+            IcuMessages.requiredPluralForms(language.code(), message).ifPresent(forms -> {
+                throw new ApiException(
+                    PLURAL_FORMS,
+                    HttpStatus.BAD_REQUEST,
+                    Map.of(LANGUAGE, language.code(), "forms", forms)
+                );
+            });
             Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(message));
             unknown.removeAll(IcuMessages.placeholders(entity.defaults().in(language)));
             if (!unknown.isEmpty()) {
                 throw new ApiException(
                     UNKNOWN_PLACEHOLDERS,
                     HttpStatus.BAD_REQUEST,
-                    Map.of("language", language.code(), "placeholders", String.join(", ", unknown))
+                    Map.of(LANGUAGE, language.code(), "placeholders", String.join(", ", unknown))
                 );
             }
         }
@@ -76,7 +94,46 @@ class TranslationService {
 
     @Transactional
     void reset(String key) {
-        find(key).reset(Instant.now(clock));
+        findUnlocked(key).reset(Instant.now(clock));
+    }
+
+    @Transactional(readOnly = true)
+    byte[] exportSpreadsheet() {
+        return TranslationSpreadsheet.write(repository.findAll(Sort.by("key")));
+    }
+
+    /** Takes the texts of the file, all of them or, when anything in it is wrong, none. */
+    @Transactional
+    TranslationImportResponse importSpreadsheet(MultipartFile file) {
+        List<TranslationRow> rows = TranslationSpreadsheet.read(inputStream(file));
+        Map<String, TranslationEntity> current =
+                repository.findAll().stream().collect(Collectors.toMap(TranslationEntity::getKey, Function.identity()));
+        List<RejectedTranslation> rejections = TranslationImportCheck.rejections(rows, current);
+        if (!rejections.isEmpty()) {
+            throw new ApiException(
+                TranslationImportCodes.REJECTED,
+                HttpStatus.BAD_REQUEST,
+                Map.of("count", rejections.size(), "rejections", new ArrayList<>(rejections))
+            );
+        }
+        Instant now = Instant.now(clock);
+        int updated = 0;
+        for (TranslationRow row : rows) {
+            TranslationEntity translation = requireNonNull(current.get(row.key()));
+            if (!translation.messages().equals(row.messages())) {
+                translation.customize(row.messages(), now);
+                updated++;
+            }
+        }
+        return new TranslationImportResponse(updated, rows.size() - updated);
+    }
+
+    private static InputStream inputStream(MultipartFile file) {
+        try {
+            return file.getInputStream();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Transactional
@@ -95,8 +152,12 @@ class TranslationService {
         repository.deleteAll(existing.values());
     }
 
-    private TranslationEntity find(String key) {
-        return repository.findById(key)
+    private TranslationEntity findUnlocked(String key) {
+        TranslationEntity entity = repository.findById(key)
             .orElseThrow(() -> new ApiException(TRANSLATION_NOT_FOUND, HttpStatus.NOT_FOUND));
+        if (entity.isLocked()) {
+            throw new ApiException(TRANSLATION_LOCKED, HttpStatus.CONFLICT);
+        }
+        return entity;
     }
 }

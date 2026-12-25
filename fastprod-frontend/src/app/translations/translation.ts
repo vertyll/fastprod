@@ -1,3 +1,5 @@
+import { Message, messageOf } from '../core/errors/api-error';
+
 export interface LocalizedText {
   pl: string;
   en: string;
@@ -9,6 +11,21 @@ export interface Translation {
   defaults: LocalizedText;
   /** Whether an administrator has worded it differently from the default. */
   customized: boolean;
+  /** Nobody may word it differently: it changes only with the code. */
+  locked: boolean;
+}
+
+export interface TranslationImportResult {
+  updated: number;
+  unchanged: number;
+}
+
+/** What is wrong with a row of a spreadsheet, as a message of the catalogue. */
+export interface RejectedTranslation extends Message {
+  row: number;
+  key: string;
+  /** None when it concerns the whole row. */
+  language: string | null;
 }
 
 /** The translations whose key or either text contains what is searched, only the changed ones if asked. */
@@ -19,4 +36,10 @@ export function matching(translations: readonly Translation[], text: string, onl
       (customized || !onlyChanged) &&
       [key, messages.pl, messages.en].some(value => value.toLowerCase().includes(needle)),
   );
+}
+
+/** What is wrong with each row of a spreadsheet; empty when the back end refused it for another reason. */
+export function rejectionsOf(error: unknown): RejectedTranslation[] {
+  const rejections: unknown = messageOf(error).args?.['rejections'];
+  return Array.isArray(rejections) ? (rejections as RejectedTranslation[]) : [];
 }

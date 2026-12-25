@@ -1,5 +1,6 @@
 package com.vertyll.fastprod.translation;
 
+import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -16,6 +17,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 
@@ -33,6 +36,7 @@ class TranslationServiceTest {
     private static final Instant CREATED = Instant.parse("2026-01-01T10:00:00Z");
     private static final Instant NOW = Instant.parse("2026-02-01T10:00:00Z");
     private static final String KEY = "greeting";
+    private static final String LEGAL_KEY = "legal.terms.p1";
     private static final LocalizedText DEFAULTS = new LocalizedText("Witaj {name}", "Hello {name}");
 
     @Mock
@@ -114,6 +118,17 @@ class TranslationServiceTest {
     }
 
     @Test
+    void aPluralWithoutEveryFormOfItsLanguageIsRefused() {
+        stored();
+        LocalizedText halfInflected = new LocalizedText("{name, plural, one {#} other {#}}", "Hello {name}");
+
+        ApiException exception = assertThrows(ApiException.class, () -> service.update(KEY, halfInflected));
+
+        assertEquals(TranslationService.PLURAL_FORMS, exception.getMessage());
+        assertEquals(Map.of("language", "pl", "forms", "one, few, many, other"), exception.getArgs());
+    }
+
+    @Test
     void aRefusedEditChangesNothing() {
         TranslationEntity entity = stored();
         LocalizedText broken = new LocalizedText("Witaj {name", "Hello {name}");
@@ -132,6 +147,33 @@ class TranslationServiceTest {
 
         assertEquals(TranslationService.TRANSLATION_NOT_FOUND, exception.getMessage());
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+    }
+
+    @Test
+    void aLegalTextIsNeitherEditedNorReset() {
+        TranslationEntity terms = new TranslationEntity(LEGAL_KEY, DEFAULTS, CREATED);
+        when(repository.findById(LEGAL_KEY)).thenReturn(Optional.of(terms));
+        LocalizedText edited = new LocalizedText("Cześć {name}", "Hi {name}");
+
+        ApiException edit = assertThrows(ApiException.class, () -> service.update(LEGAL_KEY, edited));
+        ApiException reset = assertThrows(ApiException.class, () -> service.reset(LEGAL_KEY));
+
+        assertEquals(TranslationService.TRANSLATION_LOCKED, edit.getMessage());
+        assertEquals(HttpStatus.CONFLICT, edit.getStatus());
+        assertEquals(TranslationService.TRANSLATION_LOCKED, reset.getMessage());
+        assertEquals(DEFAULTS, terms.messages());
+    }
+
+    @Test
+    void synchronizingTakesBackAnEarlierEditOfALegalText() {
+        TranslationEntity terms = new TranslationEntity(LEGAL_KEY, DEFAULTS, CREATED);
+        terms.customize(new LocalizedText("Cześć {name}", "Hi {name}"), CREATED);
+        when(repository.findAll()).thenReturn(List.of(terms));
+
+        service.synchronize(Map.of(LEGAL_KEY, DEFAULTS));
+
+        assertEquals(DEFAULTS, terms.messages());
+        assertFalse(terms.isCustomized());
     }
 
     @Test
@@ -207,5 +249,71 @@ class TranslationServiceTest {
         entity.customize(DEFAULTS, NOW);
 
         assertFalse(entity.isCustomized());
+    }
+
+    @Test
+    void anImportWithAnErrorChangesNothingAndListsWhatIsWrong() throws IOException {
+        TranslationEntity entity = catalog();
+        MultipartFile file = file(KEY, "Cześć {name}", "Hi {nmae}");
+
+        ApiException exception = assertThrows(ApiException.class, () -> service.importSpreadsheet(file));
+
+        assertEquals(TranslationImportCodes.REJECTED, exception.getMessage());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals(1, exception.getArgs().get("count"));
+        assertEquals(
+            List.of(
+                new RejectedTranslation(
+                    2,
+                    KEY,
+                    "en",
+                    TranslationImportCodes.UNKNOWN_PLACEHOLDERS,
+                    Map.of("placeholders", "nmae")
+                )
+            ),
+            exception.getArgs().get("rejections")
+        );
+        assertEquals(DEFAULTS, entity.messages());
+    }
+
+    @Test
+    void anImportChangesTheTextsThatDiffer() throws IOException {
+        TranslationEntity entity = catalog();
+
+        TranslationImportResponse response = service.importSpreadsheet(file(KEY, "Cześć {name}", "Hi {name}"));
+
+        assertEquals(new TranslationImportResponse(1, 0), response);
+        assertEquals(new LocalizedText("Cześć {name}", "Hi {name}"), entity.messages());
+        assertTrue(entity.isCustomized());
+    }
+
+    @Test
+    void anExportedFileIsImportedWithoutAChange() {
+        TranslationEntity entity = catalog();
+        when(repository.findAll(Sort.by("key"))).thenReturn(List.of(entity));
+        MultipartFile exported = new MockMultipartFile("file", service.exportSpreadsheet());
+
+        assertEquals(new TranslationImportResponse(0, 1), service.importSpreadsheet(exported));
+        assertFalse(entity.isCustomized());
+    }
+
+    private TranslationEntity catalog() {
+        TranslationEntity entity = new TranslationEntity(KEY, DEFAULTS, CREATED);
+        when(repository.findAll()).thenReturn(List.of(entity));
+        return entity;
+    }
+
+    private static MultipartFile file(String... row) throws IOException {
+        return new MockMultipartFile(
+            "file",
+            TranslationSpreadsheetTest.sheet(
+                new String[] {
+                    "key",
+                    "pl",
+                    "en"
+                },
+                row
+            )
+        );
     }
 }
