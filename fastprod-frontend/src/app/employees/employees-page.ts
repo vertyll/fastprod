@@ -136,7 +136,7 @@ export class EmployeesPage {
 
   /** Everybody on the page but oneself, so no one deletes their own account along with the others. */
   protected readonly selection = rowSelection(
-    computed(() => (this.page()?.content ?? []).map(({ id }) => id).filter(id => id !== this.session.me()?.id)),
+    computed(() => (this.page()?.items ?? []).map(({ id }) => id).filter(id => id !== this.session.me()?.id)),
   );
 
   constructor() {

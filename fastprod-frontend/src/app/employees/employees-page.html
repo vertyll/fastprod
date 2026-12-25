@@ -75,7 +75,7 @@
           </ng-template>
         }
       </ui-table-bar>
-      @if (page.content.length) {
+      @if (page.items.length) {
         <ui-loading [active]="employees.isLoading()">
           <ui-scroll-area framed [label]="'employees.title' | translate">
             <table uiTable striped>
@@ -105,7 +105,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (employee of page.content; track employee.id) {
+                @for (employee of page.items; track employee.id) {
                   <tr uiTableRow [selected]="selection.ids().has(employee.id)">
                     @if (actions.allowed()) {
                       <td class="choose">

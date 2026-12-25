@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 
 public record PageResponse<T>(
-    List<T> content,
+    List<T> items,
     int pageNumber,
     int pageSize,
     long totalElements,
@@ -16,7 +16,7 @@ public record PageResponse<T>(
 ) {
 
     public PageResponse {
-        content = List.copyOf(content);
+        items = List.copyOf(items);
     }
 
     public static <T> PageResponse<T> from(Page<T> page) {

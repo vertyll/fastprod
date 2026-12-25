@@ -1,7 +1,5 @@
 package com.vertyll.fastprod.translation;
 
-import java.util.List;
-
 import jakarta.validation.Valid;
 
 import org.springframework.http.ContentDisposition;
@@ -20,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.vertyll.fastprod.sharedinfrastructure.response.ListResponse;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -31,8 +31,8 @@ class TranslationAdminController {
     private final TranslationService service;
 
     @GetMapping
-    List<TranslationResponse> list() {
-        return service.findAll();
+    ListResponse<TranslationResponse> list() {
+        return new ListResponse<>(service.findAll());
     }
 
     @GetMapping("/export")

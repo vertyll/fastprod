@@ -35,6 +35,7 @@ import { finalize, firstValueFrom } from 'rxjs';
 import { API } from '../core/api';
 import { ErrorMessages } from '../core/errors/error-messages';
 import { LanguageChoice, LANGUAGES } from '../core/i18n/language-choice';
+import { entriesOf } from '../shared/entries-of';
 import { latest } from '../shared/latest';
 import { pageQuery } from '../shared/list-query';
 import { LoadFailure } from '../shared/load-failure';
@@ -112,7 +113,7 @@ export class TranslationsPage {
   ]);
 
   /** All at once: the catalogue is bounded by the code, and the page searches it in both languages as one types. */
-  protected readonly resource = httpResource<Translation[]>(() => TRANSLATIONS);
+  protected readonly resource = httpResource<Translation[]>(() => TRANSLATIONS, { parse: entriesOf });
   private readonly all = latest(this.resource);
   protected readonly found = computed(() => {
     const all = this.all();

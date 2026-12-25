@@ -16,7 +16,7 @@ class PageResponseTest {
     void aPageIsDescribedByItsPosition() {
         PageResponse<String> response = PageResponse.from(new PageImpl<>(List.of("c"), PageRequest.of(1, 2), 3));
 
-        assertEquals(List.of("c"), response.content());
+        assertEquals(List.of("c"), response.items());
         assertEquals(1, response.pageNumber());
         assertEquals(2, response.pageSize());
         assertEquals(3, response.totalElements());
@@ -41,6 +41,6 @@ class PageResponseTest {
 
         content.add("b");
 
-        assertEquals(List.of("a"), response.content());
+        assertEquals(List.of("a"), response.items());
     }
 }

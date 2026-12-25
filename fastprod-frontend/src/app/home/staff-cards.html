@@ -21,7 +21,7 @@
     <a uiButton uiCardEnd size="small" appearance="text" routerLink="/employees">{{ 'home.all' | translate }}</a>
     @if (newest.hasValue()) {
       <ui-list [label]="'home.recent' | translate">
-        @for (person of newest.value().content; track person.id) {
+        @for (person of newest.value().items; track person.id) {
           <ui-list-item>
             <ui-avatar decorative uiListStart [name]="fullName(person)" [src]="person.pictureUrl ?? undefined" />
             <a uiListAction [routerLink]="['/employees', person.id]">{{ fullName(person) }}</a>
