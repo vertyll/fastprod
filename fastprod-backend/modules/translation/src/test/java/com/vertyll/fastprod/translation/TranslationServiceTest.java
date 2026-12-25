@@ -22,9 +22,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.vertyll.fastprod.sharedinfrastructure.enums.Language;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
+import com.vertyll.fastprod.translation.TranslationResponse.KeyTranslation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -78,9 +80,13 @@ class TranslationServiceTest {
         TranslationResponse response = service.findAll().getFirst();
 
         assertEquals(KEY, response.key());
-        assertEquals(DEFAULTS, response.messages());
-        assertEquals(DEFAULTS, response.defaults());
-        assertEquals(List.of(), response.customized());
+        assertEquals(
+            List.of(
+                new KeyTranslation(Language.PL, DEFAULTS.pl(), DEFAULTS.pl(), false, null),
+                new KeyTranslation(Language.EN, DEFAULTS.en(), DEFAULTS.en(), false, null)
+            ),
+            response.translations()
+        );
         assertEquals(CREATED, response.updatedAt());
     }
 
@@ -90,9 +96,13 @@ class TranslationServiceTest {
 
         TranslationResponse response = service.customize(KEY, "pl", "Cześć {name}");
 
-        assertEquals(new LocalizedText("Cześć {name}", "Hello {name}"), response.messages());
-        assertEquals(DEFAULTS, response.defaults());
-        assertEquals(List.of("pl"), response.customized());
+        assertEquals(
+            List.of(
+                new KeyTranslation(Language.PL, "Cześć {name}", DEFAULTS.pl(), true, null),
+                new KeyTranslation(Language.EN, "Hello {name}", DEFAULTS.en(), false, null)
+            ),
+            response.translations()
+        );
         assertEquals(NOW, response.updatedAt());
     }
 
@@ -182,7 +192,8 @@ class TranslationServiceTest {
         service.reset(KEY, "pl");
 
         assertEquals(new LocalizedText("Witaj {name}", "Hi {name}"), entity.messages());
-        assertEquals(List.of("en"), TranslationResponse.of(entity).customized());
+        assertFalse(polish(TranslationResponse.of(entity)).customized());
+        assertTrue(entity.in(Language.EN).isCustomized());
         assertEquals(NOW, entity.getUpdatedAt());
     }
 
@@ -248,9 +259,9 @@ class TranslationServiceTest {
 
         service.synchronize(Map.of(KEY, new LocalizedText("Dzień dobry {name}", "Good day {name}")));
 
-        assertEquals(Map.of("pl", "Witaj {name}"), TranslationResponse.of(entity).outdated());
-        assertEquals(Map.of(), service.customize(KEY, "pl", "Cześć {name}").outdated());
-        assertEquals(List.of("pl"), TranslationResponse.of(entity).customized());
+        assertEquals("Witaj {name}", polish(TranslationResponse.of(entity)).overriddenDefault());
+        assertNull(polish(service.customize(KEY, "pl", "Cześć {name}")).overriddenDefault());
+        assertTrue(polish(TranslationResponse.of(entity)).customized());
     }
 
     @Test
@@ -359,5 +370,9 @@ class TranslationServiceTest {
                 row
             )
         );
+    }
+
+    private static KeyTranslation polish(TranslationResponse response) {
+        return response.translations().getFirst();
     }
 }

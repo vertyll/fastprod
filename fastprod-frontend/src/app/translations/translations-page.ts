@@ -45,6 +45,7 @@ import { EditTranslation } from './edit-translation';
 import { RejectedImport } from './rejected-import';
 import {
   CHANGED,
+  isCustomized,
   matching,
   MISSING,
   OUTDATED,
@@ -126,9 +127,10 @@ export class TranslationsPage {
   /** Only a changed text has a default to go back to. */
   protected readonly changed = computed(() =>
     this.rows()
-      .filter(({ customized }) => customized.length > 0)
+      .filter(isCustomized)
       .map(({ key }) => key),
   );
+  protected readonly isCustomized = isCustomized;
   protected readonly selection = rowSelection(this.changed);
 
   protected readonly exportUrl = `${TRANSLATIONS}/export`;
@@ -199,8 +201,8 @@ export class TranslationsPage {
       return;
     }
     try {
-      for (const { key, customized } of chosen) {
-        for (const language of customized) {
+      for (const { key, translations } of chosen) {
+        for (const { language } of translations.filter(({ customized }) => customized)) {
           await firstValueFrom(this.http.delete(`${TRANSLATIONS}/${encodeURIComponent(key)}/${language}`));
         }
       }
