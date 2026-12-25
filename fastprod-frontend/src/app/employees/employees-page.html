@@ -51,7 +51,7 @@
     @if (employees.error(); as error) {
       <app-load-failure [error]="error" (retry)="employees.reload()" />
     } @else if (page(); as page) {
-      <ui-table-bar [countText]="'employees.count' | translate: { count: page.totalElements }">
+      <ui-table-bar [countText]="'employees.count' | translate: { count: page.pagination.total }">
         @if (actions.allowed()) {
           <button
             uiButton
@@ -172,7 +172,7 @@
             </table>
           </ui-scroll-area>
         </ui-loading>
-        <app-paginator [total]="page.totalElements" [paging]="paging" />
+        <app-paginator [total]="page.pagination.total" [paging]="paging" />
       } @else {
         <ui-empty-state [heading]="'employees.none' | translate">
           <p>{{ 'employees.noneHint' | translate }}</p>

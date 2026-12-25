@@ -4,31 +4,14 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 
-public record PageResponse<T>(
-    List<T> items,
-    int pageNumber,
-    int pageSize,
-    long totalElements,
-    int totalPages,
-    boolean first,
-    boolean last,
-    boolean empty
-) {
+/** A page of a list that can grow. */
+public record PageResponse<T>(List<T> items, PaginationMeta pagination) {
 
     public PageResponse {
         items = List.copyOf(items);
     }
 
     public static <T> PageResponse<T> from(Page<T> page) {
-        return new PageResponse<>(
-            page.getContent(),
-            page.getNumber(),
-            page.getSize(),
-            page.getTotalElements(),
-            page.getTotalPages(),
-            page.isFirst(),
-            page.isLast(),
-            page.isEmpty()
-        );
+        return new PageResponse<>(page.getContent(), PaginationMeta.of(page));
     }
 }

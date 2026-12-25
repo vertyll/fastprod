@@ -8,8 +8,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PageResponseTest {
     @Test
@@ -17,27 +15,20 @@ class PageResponseTest {
         PageResponse<String> response = PageResponse.from(new PageImpl<>(List.of("c"), PageRequest.of(1, 2), 3));
 
         assertEquals(List.of("c"), response.items());
-        assertEquals(1, response.pageNumber());
-        assertEquals(2, response.pageSize());
-        assertEquals(3, response.totalElements());
-        assertEquals(2, response.totalPages());
-        assertFalse(response.first());
-        assertTrue(response.last());
-        assertFalse(response.empty());
+        assertEquals(new PaginationMeta(3, 1, 2, 2, false), response.pagination());
     }
 
     @Test
-    void anEmptyPageSaysSo() {
-        PageResponse<String> response = PageResponse.from(new PageImpl<>(List.of(), PageRequest.of(0, 10), 0));
+    void aPageBeforeTheLastSaysThereIsMore() {
+        PageResponse<String> response = PageResponse.from(new PageImpl<>(List.of("a", "b"), PageRequest.of(0, 2), 3));
 
-        assertTrue(response.empty());
-        assertTrue(response.first());
+        assertEquals(new PaginationMeta(3, 0, 2, 2, true), response.pagination());
     }
 
     @Test
     void theContentDoesNotFollowTheListItCameFrom() {
         List<String> content = new ArrayList<>(List.of("a"));
-        PageResponse<String> response = new PageResponse<>(content, 0, 10, 1, 1, true, true, false);
+        PageResponse<String> response = new PageResponse<>(content, new PaginationMeta(1, 0, 10, 1, false));
 
         content.add("b");
 

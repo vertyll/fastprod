@@ -10,6 +10,8 @@ import { Role, ROLES } from '../core/session/role';
   template: `
     @for (role of sorted(); track role) {
       <ui-badge>{{ 'roles.' + role | translate }}</ui-badge>
+    } @empty {
+      -
     }
   `,
   styles: `

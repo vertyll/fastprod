@@ -140,7 +140,7 @@ export class EmployeesPage {
   );
 
   constructor() {
-    effect(() => this.stayWithinPages(this.page()?.totalPages));
+    effect(() => this.stayWithinPages(this.page()?.pagination.totalPages));
   }
 
   protected search(text: string): void {
