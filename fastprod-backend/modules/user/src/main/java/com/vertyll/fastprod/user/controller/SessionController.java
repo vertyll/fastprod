@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 
 /** What the front end asks first: who is signed in, answered to a visitor as well. */
 @RestController
-@RequestMapping("/api/session")
+@RequestMapping("/session")
 @RequiredArgsConstructor
 @Tag(name = "Session", description = "The signed-in person")
 public class SessionController {

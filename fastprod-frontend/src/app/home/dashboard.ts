@@ -11,7 +11,7 @@ import { StaffCards } from './staff-cards';
   selector: 'app-dashboard',
   imports: [AccountCard, StaffCards, TranslatePipe, UiPageHeader],
   template: `
-    <ui-page-header [heading]="'home.greeting' | translate: { name: me().firstName }">
+    <ui-page-header [heading]="'home.greeting' | translate: { name: me().first_name }">
       {{ 'home.today' | translate }}
     </ui-page-header>
     @if (looksAfterStaff()) {

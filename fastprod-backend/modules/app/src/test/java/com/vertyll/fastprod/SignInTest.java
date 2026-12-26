@@ -61,7 +61,7 @@ class SignInTest {
 
     private static final String SIGN_IN = "/oauth2/authorization/keycloak";
     private static final String KEYCLOAK = "http://localhost:9000/realms/fastprod/protocol/openid-connect";
-    private static final String RENAME = "{\"firstName\":\"Janina\",\"lastName\":\"Nowak\"}";
+    private static final String RENAME = "{\"first_name\":\"Janina\",\"last_name\":\"Nowak\"}";
 
     @Autowired
     MockMvc mvc;
@@ -90,10 +90,10 @@ class SignInTest {
 
     @Test
     void aVisitorIsNobodyAndReadsTheMessages() throws Exception {
-        mvc.perform(get("/api/session")).andExpect(status().isOk()).andExpect(jsonPath("$.user").isEmpty());
-        mvc.perform(get("/api/translations/pl")).andExpect(status().isOk());
-        mvc.perform(get("/api/employees")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/pictures/missing.jpg")).andExpect(status().isNotFound());
+        mvc.perform(get("/session")).andExpect(status().isOk()).andExpect(jsonPath("$.user").isEmpty());
+        mvc.perform(get("/translations/pl")).andExpect(status().isOk());
+        mvc.perform(get("/employees")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/pictures/missing.jpg")).andExpect(status().isNotFound());
     }
 
     @Test
@@ -101,33 +101,40 @@ class SignInTest {
         accessTokenWith("MANAGER");
         SignedIn person = signIn(null);
 
-        mvc.perform(get("/api/session").cookie(person.cookies()))
+        mvc.perform(get("/session").cookie(person.cookies()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.user.email").value("jan@example.com"))
             .andExpect(jsonPath("$.user.roles[0]").value("MANAGER"));
-        mvc.perform(get("/api/employees").cookie(person.cookies())).andExpect(status().isOk());
-        mvc.perform(get("/api/admin/translations").cookie(person.cookies())).andExpect(status().isForbidden());
+        mvc.perform(get("/employees?offset=5&limit=2&sort=-last_name&first_name=nobody").cookie(person.cookies()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items").isEmpty())
+            .andExpect(jsonPath("$.pagination.offset").value(5))
+            .andExpect(jsonPath("$.pagination.limit").value(2));
+        mvc.perform(get("/employees?limit=101").cookie(person.cookies()))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.limit[0]").value("validation.page.limitMax"));
+        mvc.perform(get("/employees?sort=password").cookie(person.cookies())).andExpect(status().isBadRequest());
+        mvc.perform(get("/employees/first").cookie(person.cookies())).andExpect(status().isNotFound());
+        mvc.perform(get("/admin/translations").cookie(person.cookies())).andExpect(status().isForbidden());
     }
 
     @Test
     void aWriteThroughTheSessionNeedsTheCsrfTokenAndABearerTokenDoesNot() throws Exception {
         accessTokenWith("USER");
         SignedIn person = signIn(null);
-        String broken = "{\"firstName\":\"\",\"lastName\":\"\"}";
+        String broken = "{\"first_name\":\"\",\"last_name\":\"\"}";
 
         mvc.perform(
-            put("/api/users/me/profile").cookie(person.cookies())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(RENAME)
+            put("/users/me/profile").cookie(person.cookies()).contentType(MediaType.APPLICATION_JSON).content(RENAME)
         ).andExpect(status().isForbidden());
         mvc.perform(
-            put("/api/users/me/profile").cookie(person.cookies())
+            put("/users/me/profile").cookie(person.cookies())
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(broken)
         ).andExpect(status().isBadRequest());
         mvc.perform(
-            put("/api/users/me/profile").header(HttpHeaders.AUTHORIZATION, "Bearer access-token")
+            put("/users/me/profile").header(HttpHeaders.AUTHORIZATION, "Bearer access-token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(broken)
         ).andExpect(status().isBadRequest());
@@ -138,11 +145,11 @@ class SignInTest {
         accessTokenWith("USER");
         SignedIn person = signIn(null);
 
-        mvc.perform(post("/api/auth/logout").cookie(person.cookies()).with(csrf()))
+        mvc.perform(post("/auth/logout").cookie(person.cookies()).with(csrf()))
             .andExpect(status().isOk())
             .andExpect(
                 jsonPath(
-                    "$.logoutUrl",
+                    "$.logout_url",
                     allOf(
                         startsWith(KEYCLOAK + "/logout?"),
                         containsString("id_token_hint=id-token"),
@@ -150,7 +157,7 @@ class SignInTest {
                     )
                 )
             );
-        mvc.perform(get("/api/session").cookie(person.cookies())).andExpect(jsonPath("$.user").isEmpty());
+        mvc.perform(get("/session").cookie(person.cookies())).andExpect(jsonPath("$.user").isEmpty());
     }
 
     @Test

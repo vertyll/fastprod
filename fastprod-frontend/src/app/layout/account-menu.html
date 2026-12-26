@@ -1,6 +1,6 @@
 @if (me(); as me) {
   <button uiTopBarAction type="button" [attr.aria-label]="'nav.accountMenu' | translate" [uiMenuTrigger]="menu">
-    <ui-avatar [name]="fullName(me)" [src]="me.pictureUrl ?? undefined" />
+    <ui-avatar [name]="fullName(me)" [src]="me.picture_url ?? undefined" />
   </button>
   <ng-template #menu>
     <ui-menu>

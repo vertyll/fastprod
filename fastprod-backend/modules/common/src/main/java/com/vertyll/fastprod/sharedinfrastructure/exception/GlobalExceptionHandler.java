@@ -18,9 +18,13 @@ import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import com.google.common.base.CaseFormat;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -73,7 +77,12 @@ public class GlobalExceptionHandler {
         Map<String, List<String>> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(error -> {
             String message = requireNonNullElse(error.getDefaultMessage(), INVALID_VALUE);
-            errors.computeIfAbsent(error.getField(), _ -> new ArrayList<>()).add(message);
+            errors
+                .computeIfAbsent(
+                    CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, error.getField()),
+                    _ -> new ArrayList<>()
+                )
+                .add(message);
         });
 
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, VALIDATION_FAILED);
@@ -89,6 +98,13 @@ public class GlobalExceptionHandler {
     )
     public ProblemDetail handleUnreadableRequest(Exception ignoredEx) {
         return problem(HttpStatus.BAD_REQUEST, INVALID_VALUE);
+    }
+
+    /** A path whose identifier is no identifier leads to nothing, as one of an entry that does not exist. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleArgumentTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return ex.getParameter().hasParameterAnnotation(PathVariable.class) ? problem(HttpStatus.NOT_FOUND, NOT_FOUND)
+                : handleUnreadableRequest(ex);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

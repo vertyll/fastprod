@@ -31,11 +31,11 @@
           </tr>
           <tr>
             <th scope="row">{{ 'common.firstName' | translate }}</th>
-            <td>{{ employee.firstName }}</td>
+            <td>{{ employee.first_name }}</td>
           </tr>
           <tr>
             <th scope="row">{{ 'common.lastName' | translate }}</th>
-            <td>{{ employee.lastName }}</td>
+            <td>{{ employee.last_name }}</td>
           </tr>
           <tr>
             <th scope="row">{{ 'common.email' | translate }}</th>
@@ -49,7 +49,7 @@
           </tr>
           <tr>
             <th scope="row">{{ 'common.status' | translate }}</th>
-            <td><app-verified [verified]="employee.isVerified" /></td>
+            <td><app-verified [verified]="employee.is_verified" /></td>
           </tr>
         </tbody>
       </table>

@@ -1,10 +1,8 @@
-/** Where a page stands in the whole list; the first page is 0. */
+/** Where a page stands in the whole list: after how many entries it begins, and how many it may have. */
 export interface Pagination {
   total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  hasMore: boolean;
+  offset: number;
+  limit: number;
 }
 
 /** A page of a list that can grow, as the back end sends it. */

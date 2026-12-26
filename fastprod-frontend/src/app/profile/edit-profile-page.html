@@ -7,11 +7,11 @@
 </ui-page-header>
 <form [formGroup]="form" (ngSubmit)="save()">
   <ui-form-grid>
-    <ui-field required [label]="'common.firstName' | translate" [error]="errorOf('firstName')">
-      <input uiInput type="text" autocomplete="given-name" formControlName="firstName" />
+    <ui-field required [label]="'common.firstName' | translate" [error]="errorOf('first_name')">
+      <input uiInput type="text" autocomplete="given-name" formControlName="first_name" />
     </ui-field>
-    <ui-field required [label]="'common.lastName' | translate" [error]="errorOf('lastName')">
-      <input uiInput type="text" autocomplete="family-name" formControlName="lastName" />
+    <ui-field required [label]="'common.lastName' | translate" [error]="errorOf('last_name')">
+      <input uiInput type="text" autocomplete="family-name" formControlName="last_name" />
     </ui-field>
   </ui-form-grid>
   <app-form-failure [failure]="refusal.failure()" />

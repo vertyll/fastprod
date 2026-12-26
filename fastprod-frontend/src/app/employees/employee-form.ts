@@ -31,7 +31,14 @@ const GIVEN_ROLES: readonly Role[] = ['EMPLOYEE', 'MANAGER', 'ADMIN'];
 /** What the back end says of the whole request that belongs to the email. */
 const EMAIL_TAKEN = 'errors.user.emailTaken';
 
-type Field = 'firstName' | 'lastName' | 'email' | 'roleNames' | 'password' | 'repeated';
+/** What the keys of the messages call a field whose name in the API is written otherwise. */
+const NAMES_IN_KEYS: Partial<Record<Field, string>> = {
+  first_name: 'firstName',
+  last_name: 'lastName',
+  role_names: 'roles',
+};
+
+type Field = 'first_name' | 'last_name' | 'email' | 'role_names' | 'password' | 'repeated';
 
 function sameTwice(form: AbstractControl): ValidationErrors | null {
   const { password, repeated } = form.value as { password: string; repeated: string };
@@ -80,10 +87,10 @@ export class EmployeeForm implements OnInit {
 
   protected readonly form = new FormGroup(
     {
-      firstName: new FormControl('', { nonNullable: true, validators: Validators.required }),
-      lastName: new FormControl('', { nonNullable: true, validators: Validators.required }),
+      first_name: new FormControl('', { nonNullable: true, validators: Validators.required }),
+      last_name: new FormControl('', { nonNullable: true, validators: Validators.required }),
       email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-      roleNames: new FormControl<readonly string[]>(['EMPLOYEE'], {
+      role_names: new FormControl<readonly string[]>(['EMPLOYEE'], {
         nonNullable: true,
         validators: Validators.required,
       }),
@@ -96,8 +103,8 @@ export class EmployeeForm implements OnInit {
   ngOnInit(): void {
     const employee = this.employee();
     if (employee) {
-      const { firstName, lastName, email, roles } = employee;
-      this.form.patchValue({ firstName, lastName, email, roleNames: roles });
+      const { first_name, last_name, email, roles } = employee;
+      this.form.patchValue({ first_name, last_name, email, role_names: roles });
     } else {
       this.form.controls.password.addValidators(Validators.required);
       this.form.controls.password.updateValueAndValidity();
@@ -116,8 +123,8 @@ export class EmployeeForm implements OnInit {
     if (this.form.invalid) {
       return;
     }
-    const { firstName, lastName, email, roleNames, password } = this.form.getRawValue();
-    const body = { firstName, lastName, email, roleNames, password: password || null };
+    const { first_name, last_name, email, role_names, password } = this.form.getRawValue();
+    const body = { first_name, last_name, email, role_names, password: password || null };
     const employee = this.employee();
     this.saving.set(true);
     (employee ? this.http.put(`${API}/employees/${employee.id}`, body) : this.http.post(`${API}/employees`, body))
@@ -141,7 +148,7 @@ export class EmployeeForm implements OnInit {
     }
     const { errors } = this.form.controls[field];
     if (errors?.['required']) {
-      return `validation.${field === 'roleNames' ? 'roles' : field}.required`;
+      return `validation.${NAMES_IN_KEYS[field] ?? field}.required`;
     }
     if (errors?.['email']) {
       return 'validation.email.invalid';

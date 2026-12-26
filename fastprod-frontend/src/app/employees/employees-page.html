@@ -93,7 +93,7 @@
                       />
                     </th>
                   }
-                  <th scope="col" uiTableSort="firstName" [sort]="sorting.sort()" (sortChange)="sort($event)">
+                  <th scope="col" uiTableSort="first_name" [sort]="sorting.sort()" (sortChange)="sort($event)">
                     {{ 'common.person' | translate }}
                   </th>
                   <th scope="col" uiTableSort="email" [sort]="sorting.sort()" (sortChange)="sort($event)">
@@ -121,13 +121,13 @@
                     }
                     <th scope="row">
                       <a uiLink underline="hover" class="person" [routerLink]="['/employees', employee.id]">
-                        <ui-avatar decorative [name]="fullName(employee)" [src]="employee.pictureUrl ?? undefined" />
+                        <ui-avatar decorative [name]="fullName(employee)" [src]="employee.picture_url ?? undefined" />
                         {{ fullName(employee) }}
                       </a>
                     </th>
                     <td>{{ employee.email }}</td>
                     <td><app-roles [roles]="employee.roles" /></td>
-                    <td><app-verified [verified]="employee.isVerified" /></td>
+                    <td><app-verified [verified]="employee.is_verified" /></td>
                     <td uiTableCell="actions" uiTableSticky="end">
                       <ui-table-actions>
                         <a

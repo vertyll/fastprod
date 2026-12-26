@@ -19,7 +19,7 @@ They also carry the challenge RFC 6750 asks for, `WWW-Authenticate: Bearer`, wit
 was sent and refused and `error="insufficient_scope"` when a valid token lacks the permission.
 
 The catalog is the back-end's: it ships in `fastprod-backend/modules/translation/src/main/resources/i18n`
-(`pl.json`, `en.json`, ICU MessageFormat), an admin can override any message, and `GET /api/translations/{language}`
+(`pl.json`, `en.json`, ICU MessageFormat), an admin can override any message, and `GET /translations/{language}`
 serves it.
 
 The front-end renders it. `CatalogueLoader` loads the catalog for the chosen language, and `IcuMessageCompiler` formats

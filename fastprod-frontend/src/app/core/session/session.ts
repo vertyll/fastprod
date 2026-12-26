@@ -30,7 +30,7 @@ export class Session {
 
   signOut(): Observable<void> {
     return this.http
-      .post<{ logoutUrl: string }>(`${API}/auth/logout`, {})
-      .pipe(map(({ logoutUrl }) => this.pages.leaveFor(logoutUrl)));
+      .post<{ logout_url: string }>(`${API}/auth/logout`, {})
+      .pipe(map(({ logout_url }) => this.pages.leaveFor(logout_url)));
   }
 }

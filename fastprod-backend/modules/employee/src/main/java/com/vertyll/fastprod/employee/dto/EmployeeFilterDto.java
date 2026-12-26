@@ -7,36 +7,33 @@ import jakarta.validation.constraints.Min;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.bind.annotation.BindParam;
 
-import com.vertyll.fastprod.sharedinfrastructure.dto.BaseFilterDto;
+import com.vertyll.fastprod.sharedinfrastructure.dto.PageQuery;
 
 public record EmployeeFilterDto(
-    @Nullable @Min(0) Integer page,
-    @Nullable @Min(1) @Max(100) Integer size,
-    @Nullable String sortBy,
-    @Nullable String sortDirection,
-    @Nullable String firstName,
-    @Nullable String lastName,
+    @Nullable @Min(value = 0, message = "validation.page.offsetMin") Integer offset,
+    @Nullable @Min(value = 1, message = "validation.page.limitMin") @Max(
+        value = PageQuery.MAX_LIMIT,
+        message = "validation.page.limitMax"
+    ) Integer limit,
+    @Nullable String sort,
+    @BindParam("first_name") @Nullable String firstName,
+    @BindParam("last_name") @Nullable String lastName,
     @Nullable String email,
-    @Nullable Boolean isVerified,
+    @BindParam("is_verified") @Nullable Boolean isVerified,
     @Nullable String roles,
-    @Nullable String search
+    @Nullable String q
 ) {
-    private static final Set<String> ALLOWED_SORT_FIELDS =
+    private static final Set<String> SORTABLE =
             Set.of("id", "firstName", "lastName", "email", "createdAt", "updatedAt");
 
     public EmployeeFilterDto {
-        if (sortBy != null && !sortBy.isBlank() && ALLOWED_SORT_FIELDS.contains(sortBy.trim())) {
-            sortBy = sortBy.trim();
-        } else {
-            sortBy = "id";
-        }
-
         firstName = trimOrNull(firstName);
         lastName = trimOrNull(lastName);
         email = trimOrNull(email);
         roles = trimOrNull(roles);
-        search = trimOrNull(search);
+        q = trimOrNull(q);
     }
 
     private static @Nullable String trimOrNull(@Nullable String value) {
@@ -44,7 +41,6 @@ public record EmployeeFilterDto(
     }
 
     public Pageable toPageable() {
-        BaseFilterDto baseFilter = new BaseFilterDto(page, size, sortBy, sortDirection);
-        return baseFilter.toPageable();
+        return new PageQuery(offset, limit, sort).toPageable(SORTABLE);
     }
 }

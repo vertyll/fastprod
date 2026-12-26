@@ -15,6 +15,8 @@ import { FormFailure } from '../shared/form-failure';
 import { Refusal } from '../shared/refusal';
 import { WayBack } from '../shared/way-back';
 
+const REQUIRED = { first_name: 'validation.firstName.required', last_name: 'validation.lastName.required' };
+
 /** The signed-in person's first and last name. */
 @Component({
   selector: 'app-edit-profile-page',
@@ -45,21 +47,21 @@ export class EditProfilePage {
   private readonly tried = signal(false);
 
   protected readonly form = new FormGroup({
-    firstName: new FormControl(this.session.me()?.firstName ?? '', {
+    first_name: new FormControl(this.session.me()?.first_name ?? '', {
       nonNullable: true,
       validators: Validators.required,
     }),
-    lastName: new FormControl(this.session.me()?.lastName ?? '', {
+    last_name: new FormControl(this.session.me()?.last_name ?? '', {
       nonNullable: true,
       validators: Validators.required,
     }),
   });
 
-  protected errorOf(field: 'firstName' | 'lastName'): string | undefined {
+  protected errorOf(field: 'first_name' | 'last_name'): string | undefined {
     if (!this.tried()) {
       return undefined;
     }
-    const key = this.form.controls[field].invalid ? `validation.${field}.required` : this.refusal.of(field);
+    const key = this.form.controls[field].invalid ? REQUIRED[field] : this.refusal.of(field);
     return key && this.translate.instant(key);
   }
 

@@ -12,7 +12,7 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 @OpenAPIDefinition(
     info = @Info(
         title = "FastProd API",
-        version = "1.0",
+        version = "2.0.0",
         description = "Production management system API documentation"
     )
 )

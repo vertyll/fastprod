@@ -25,14 +25,25 @@ depend on one another without cycles; `common` is the shared kernel every module
 ## Pictures
 
 A profile picture is sent as it was chosen, with the square the person picked. `file` crops it, scales it to 512 pixels,
-stores it as a new JPEG in the upload folder and serves it from `/api/pictures`; since a picture never changes under
+stores it as a new JPEG in the upload folder and serves it from `/pictures`; since a picture never changes under
 its address, a browser keeps it. The one it replaces is deleted once the change is stored.
 
 ## API
 
 The Swagger UI at `http://localhost:8080/swagger-ui.html` (local profile only) lists every endpoint. Access is
 decided by `@PreAuthorize` on each controller method, on top of `SecurityConfig`, which admits the public paths and
-requires a token for the rest. A list takes its page, size and sort from the request and answers one page of it.
+requires a token for the rest.
+
+- The paths stand at the root, without a version or an `/api` prefix; the front-end's nginx adds and
+  removes the prefix.
+- Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
+  (`spring.jackson.property-naming-strategy`), and the constants of an enumeration in `UPPER_SNAKE_CASE`.
+- An identifier is a string in JSON, which `Identifier` in `common` makes of the number in the code; a path whose
+  identifier is no number answers `404`.
+- What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
+- A list that can grow comes by pages: `?offset=` says how many entries to skip and `?limit=` how many to give, up to
+  100, and the answer is `{ "items": [], "pagination": { "total": 0, "offset": 0, "limit": 10 } }`. `?q=` searches it,
+  and `?sort=-last_name,email` orders it, `-` for descending.
 
 ## Database
 

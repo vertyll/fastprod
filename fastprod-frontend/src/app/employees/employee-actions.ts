@@ -39,7 +39,7 @@ export class EmployeeActions {
   }
 
   /** Asks once, deletes them one after another up to the first refusal, and answers whether anybody is gone. */
-  async deleteAll(ids: readonly number[]): Promise<boolean> {
+  async deleteAll(ids: readonly string[]): Promise<boolean> {
     if (!(await this.confirm('employees.deleteChosen', { count: ids.length }))) {
       return false;
     }

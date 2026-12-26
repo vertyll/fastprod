@@ -1,9 +1,10 @@
 package com.vertyll.fastprod.employee.controller;
 
+import java.net.URI;
+
 import jakarta.validation.Valid;
 
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,7 +29,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/employees")
+@RequestMapping("/employees")
 @RequiredArgsConstructor
 @Tag(name = "Employees", description = "Employee management APIs")
 public class EmployeeController {
@@ -37,10 +38,11 @@ public class EmployeeController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
+    // The address is relative to the request, whose path a proxy in front may have shortened.
     @Operation(summary = "Create new employee")
     public ResponseEntity<EmployeeResponseDto> createEmployee(@RequestBody @Valid EmployeeCreateDto dto) {
         EmployeeResponseDto employee = employeeService.createEmployee(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(employee);
+        return ResponseEntity.created(URI.create("employees/" + employee.id())).body(employee);
     }
 
     @PutMapping("/{id}")

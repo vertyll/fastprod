@@ -18,6 +18,7 @@ import org.springframework.web.client.RestClientException;
 import com.vertyll.fastprod.sharedinfrastructure.enums.Language;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -101,7 +102,11 @@ class KeycloakAccount {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record CredentialType(String type, @Nullable List<CredentialMetadata> userCredentialMetadatas) {
+    record CredentialType(
+        String type,
+        // Keycloak names it so, whatever this API calls its own fields.
+        @JsonProperty("userCredentialMetadatas") @Nullable List<CredentialMetadata> userCredentialMetadatas
+    ) {
 
         List<CredentialMetadata> credentials() {
             return userCredentialMetadatas == null ? List.of() : userCredentialMetadatas;

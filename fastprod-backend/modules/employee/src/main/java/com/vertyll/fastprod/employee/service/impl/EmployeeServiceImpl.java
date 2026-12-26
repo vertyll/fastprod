@@ -83,7 +83,7 @@ class EmployeeServiceImpl implements EmployeeService {
             filterDto.email(),
             filterDto.isVerified(),
             roleNames(filterDto.roles()),
-            filterDto.search()
+            filterDto.q()
         );
         return accounts.findActive(search, filterDto.toPageable()).map(employeeMapper::toResponseDto);
     }

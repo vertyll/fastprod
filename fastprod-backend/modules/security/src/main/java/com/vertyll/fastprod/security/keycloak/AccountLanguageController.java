@@ -21,7 +21,7 @@ import lombok.RequiredArgsConstructor;
  * person in, so they open in FastProd's language however the person reaches them.
  */
 @RestController
-@RequestMapping("/api/users/me/language")
+@RequestMapping("/users/me/language")
 @RequiredArgsConstructor
 class AccountLanguageController {
 

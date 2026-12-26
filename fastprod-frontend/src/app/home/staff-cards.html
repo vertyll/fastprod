@@ -23,7 +23,7 @@
       <ui-list [label]="'home.recent' | translate">
         @for (person of newest.value().items; track person.id) {
           <ui-list-item>
-            <ui-avatar decorative uiListStart [name]="fullName(person)" [src]="person.pictureUrl ?? undefined" />
+            <ui-avatar decorative uiListStart [name]="fullName(person)" [src]="person.picture_url ?? undefined" />
             <a uiListAction [routerLink]="['/employees', person.id]">{{ fullName(person) }}</a>
             <span uiListNote>{{ person.email }}</span>
           </ui-list-item>

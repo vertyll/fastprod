@@ -98,7 +98,7 @@ class StoredProfilePicturesTest {
 
     @Test
     void thePictureIsReadUnderTheApi() {
-        assertEquals("/api/pictures/a.jpg", pictures.url("pictures/a.jpg"));
+        assertEquals("/pictures/a.jpg", pictures.url("pictures/a.jpg"));
         assertNull(pictures.url(null));
     }
 

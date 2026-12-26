@@ -12,15 +12,20 @@ export interface PageQuery {
   readonly set: (page: number) => void;
   /** How many rows a page has. */
   readonly size: WritableSignal<number>;
+  /** The page as the back end takes it. */
+  readonly params: Signal<{ offset: number; limit: number }>;
 }
 
 /** The page of a list: its number is kept in the address, its size in the browser, the same for every list. */
 export function pageQuery(): PageQuery {
   const query = querySignal('page', { isValid: value => /^[1-9]\d{0,6}$/.test(value) });
+  const page = computed(() => Number(query() || 1));
+  const size = storedSignal('page_size', 10, (value): value is number => PAGE_SIZES.includes(value as number));
   return {
-    page: computed(() => Number(query() || 1)),
+    page,
     set: page => query.set(page === 1 ? '' : String(page)),
-    size: storedSignal('page_size', 10, (value): value is number => PAGE_SIZES.includes(value as number)),
+    size,
+    params: computed(() => ({ offset: (page() - 1) * size(), limit: size() })),
   };
 }
 

@@ -48,9 +48,9 @@ class SecurityConfig {
     private static final String HOST_PREFIX = "__Host-";
 
     private static final String[] PUBLIC_ENDPOINTS = {
-        "/api/session",
-        "/api/translations/**",
-        "/api/pictures/**",
+        "/session",
+        "/translations/**",
+        "/pictures/**",
         "/v3/api-docs/**",
         "/swagger-ui/**",
         "/swagger-ui.html",
@@ -92,7 +92,7 @@ class SecurityConfig {
                     .failureHandler(signInFailed)
             )
             .logout(
-                logout -> logout.logoutUrl("/api/auth/logout")
+                logout -> logout.logoutUrl("/auth/logout")
                     .logoutSuccessHandler(
                         new LogoutUrlResponder(clientRegistrations, application.frontend().url(), objectMapper)
                     )

@@ -29,8 +29,8 @@ key with no text in any language is a mistake, and the application does not star
 
 Each language is on its own: a text filled in or changed in Polish does not stop the English one from following its
 default at the next deployment. Each is also saved and given back its default on its own, with `PUT` and `DELETE` on
-`/api/admin/translations/{key}/{language}`. The page gets the keys in `items`, each with its `translations`, one for
-each language: the `text` shown, the `defaultText`, whether it is `customized`, and the `overriddenDefault` of an
+`/admin/translations/{key}/{language}`. The page gets the keys in `items`, each with its `translations`, one for
+each language: the `text` shown, the `default_text`, whether it is `customized`, and the `overridden_default` of an
 outdated one.
 
 ## Outdated overrides
@@ -72,8 +72,8 @@ next startup. As nobody could fill one in, a test of the build fails when a lock
 
 ## Spreadsheet export and import
 
-`GET /api/admin/translations/export` gives the whole catalog as an XLSX sheet, a row per key with the columns `key, pl,
-en`, and `POST /api/admin/translations/import` takes an edited copy back, in the field `file` of a multipart form.
+`GET /admin/translations/export` gives the whole catalog as an XLSX sheet, a row per key with the columns `key, pl,
+en`, and `POST /admin/translations/imports` takes an edited copy back, in the field `file` of a multipart form.
 
 The import takes all of the file or nothing. Every row is checked first, and when anything is wrong the answer is `400`
 with `errors.translation.import.rejected`, whose `args` list every error at once, so the file is corrected once:
@@ -98,7 +98,7 @@ The answer to an import that was taken counts the keys, `updated` and `unchanged
 
 ## Who reads it
 
-The front-end loads one language from `GET /api/translations/{language}`, which is public, as the sign-in page of a
+The front-end loads one language from `GET /translations/{language}`, which is public, as the sign-in page of a
 visitor needs its texts too. It answers `{ "language": "pl", "entries": { "common.save": "Zapisz" } }`, and carries an
 `ETag` and `Cache-Control: no-cache`, so a browser asks each time whether the texts have changed, and gets an empty
 `304` when they have not.

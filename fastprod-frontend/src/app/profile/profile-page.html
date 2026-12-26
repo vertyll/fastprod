@@ -7,7 +7,7 @@
       <ui-avatar-picker
         accept="image/png, image/jpeg"
         [name]="name()"
-        [src]="me.pictureUrl ?? undefined"
+        [src]="me.picture_url ?? undefined"
         [uploadLabel]="'profile.picture.upload' | translate"
         [replaceLabel]="'profile.picture.replace' | translate"
         [deleteLabel]="'profile.picture.delete' | translate"
@@ -15,7 +15,7 @@
         (fileSelected)="changePicture($event)"
         (deleteRequested)="removePicture()"
       />
-      @if (me.pictureUrl; as url) {
+      @if (me.picture_url; as url) {
         <button uiButton type="button" size="small" appearance="text" (click)="showPicture(url)">
           {{ 'picture.show' | translate }}
         </button>
@@ -26,11 +26,11 @@
         <tbody>
           <tr>
             <th scope="row">{{ 'common.firstName' | translate }}</th>
-            <td>{{ me.firstName }}</td>
+            <td>{{ me.first_name }}</td>
           </tr>
           <tr>
             <th scope="row">{{ 'common.lastName' | translate }}</th>
-            <td>{{ me.lastName }}</td>
+            <td>{{ me.last_name }}</td>
           </tr>
           <tr>
             <th scope="row">{{ 'common.email' | translate }}</th>
@@ -42,7 +42,7 @@
           </tr>
           <tr>
             <th scope="row">{{ 'common.status' | translate }}</th>
-            <td><app-verified [verified]="me.isVerified" /></td>
+            <td><app-verified [verified]="me.is_verified" /></td>
           </tr>
         </tbody>
       </table>

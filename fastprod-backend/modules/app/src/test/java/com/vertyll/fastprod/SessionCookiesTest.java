@@ -38,7 +38,7 @@ class SessionCookiesTest {
 
     @Test
     void theCsrfCookieIsForThisHostOverTlsAndReadByTheFrontEnd() throws IOException, InterruptedException {
-        String cookie = cookie("/api/session", "__Host-XSRF-TOKEN=");
+        String cookie = cookie("/session", "__Host-XSRF-TOKEN=");
 
         for (String attribute : List.of("; Path=/;", "; Secure", "; SameSite=Lax")) {
             assertTrue(cookie.contains(attribute), cookie);

@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 class StoredProfilePictures implements ProfilePictures {
 
     /** Where the files under the upload folder are served. */
-    static final String SERVED_UNDER = "/api/";
+    static final String SERVED_UNDER = "/";
 
     /** Both the directory the pictures are in and the path they are served under. */
     static final String DIRECTORY = "pictures";

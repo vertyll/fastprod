@@ -23,10 +23,10 @@ import { Picture } from './picture';
 export class PersonPicture {
   private readonly dialogs = inject(UiDialogs);
 
-  readonly person = input.required<Pick<Person, 'firstName' | 'lastName' | 'pictureUrl'>>();
+  readonly person = input.required<Pick<Person, 'first_name' | 'last_name' | 'picture_url'>>();
 
   protected readonly name = computed(() => fullName(this.person()));
-  protected readonly url = computed(() => this.person().pictureUrl);
+  protected readonly url = computed(() => this.person().picture_url);
 
   protected show(url: string): void {
     this.dialogs.open(Picture, { data: { name: this.name(), url }, width: '40rem' });

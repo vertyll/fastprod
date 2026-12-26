@@ -15,20 +15,13 @@ class PageResponseTest {
         PageResponse<String> response = PageResponse.from(new PageImpl<>(List.of("c"), PageRequest.of(1, 2), 3));
 
         assertEquals(List.of("c"), response.items());
-        assertEquals(new PaginationMeta(3, 1, 2, 2, false), response.pagination());
-    }
-
-    @Test
-    void aPageBeforeTheLastSaysThereIsMore() {
-        PageResponse<String> response = PageResponse.from(new PageImpl<>(List.of("a", "b"), PageRequest.of(0, 2), 3));
-
-        assertEquals(new PaginationMeta(3, 0, 2, 2, true), response.pagination());
+        assertEquals(new PaginationMeta(3, 2, 2), response.pagination());
     }
 
     @Test
     void theContentDoesNotFollowTheListItCameFrom() {
         List<String> content = new ArrayList<>(List.of("a"));
-        PageResponse<String> response = new PageResponse<>(content, new PaginationMeta(1, 0, 10, 1, false));
+        PageResponse<String> response = new PageResponse<>(content, new PaginationMeta(1, 0, 10));
 
         content.add("b");
 

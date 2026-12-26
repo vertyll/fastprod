@@ -147,12 +147,12 @@ class UserServiceTest {
         when(userRepository.findByKeycloakIdWithRoles("kc-1")).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(pictures.store(picture, crop)).thenReturn("pictures/new.jpg");
-        when(pictures.url("pictures/new.jpg")).thenReturn("/api/pictures/new.jpg");
+        when(pictures.url("pictures/new.jpg")).thenReturn("/pictures/new.jpg");
 
         UserResponseDto result =
                 userService.changeCurrentUserPicture(token("kc-1", "jan@example.com", true, "USER"), picture, crop);
 
-        assertEquals("/api/pictures/new.jpg", result.pictureUrl());
+        assertEquals("/pictures/new.jpg", result.pictureUrl());
         verify(pictures).deleteAfterCommit("pictures/old.jpg");
     }
 

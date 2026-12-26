@@ -5,9 +5,10 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
+import com.vertyll.fastprod.sharedinfrastructure.response.Identifier;
 
 public record EmployeeResponseDto(
-    Long id,
+    @Identifier Long id,
     String firstName,
     String lastName,
     String email,

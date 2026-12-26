@@ -6,13 +6,13 @@ import { Person } from '../core/person';
 import { EmployeeForm } from './employee-form';
 
 const TESS: Person = {
-  id: 7,
-  firstName: 'Tess',
-  lastName: 'Tester',
+  id: '7',
+  first_name: 'Tess',
+  last_name: 'Tester',
   email: 'tess@example.com',
   roles: ['EMPLOYEE', 'MANAGER'],
-  isVerified: true,
-  pictureUrl: null,
+  is_verified: true,
+  picture_url: null,
 };
 
 describe('EmployeeForm', () => {
@@ -53,23 +53,23 @@ describe('EmployeeForm', () => {
 
     await save();
 
-    expect(fieldOf('firstName')).toContain('validation.firstName.required');
+    expect(fieldOf('first_name')).toContain('validation.firstName.required');
     expect(fieldOf('email')).toContain('validation.email.required');
     expect(fieldOf('password')).toContain('validation.password.required');
   });
 
   it('keeps the password of an employee when none is given', async () => {
     const { http, fill, save } = await render(TESS);
-    fill('lastName', 'Changed');
+    fill('last_name', 'Changed');
 
     await save();
 
     const request = http.expectOne({ method: 'PUT', url: '/api/employees/7' });
     expect(request.request.body).toEqual({
-      firstName: 'Tess',
-      lastName: 'Changed',
+      first_name: 'Tess',
+      last_name: 'Changed',
       email: 'tess@example.com',
-      roleNames: ['EMPLOYEE', 'MANAGER'],
+      role_names: ['EMPLOYEE', 'MANAGER'],
       password: null,
     });
     request.flush({});

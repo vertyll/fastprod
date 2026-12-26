@@ -40,9 +40,9 @@ import { fullName, Person } from '../core/person';
 import { ROLES } from '../core/session/role';
 import { Session } from '../core/session/session';
 import { latest } from '../shared/latest';
-import { pageQuery, sortQuery } from '../shared/list-query';
+import { formatSort, pageQuery, sortQuery } from '../shared/list-query';
 import { LoadFailure } from '../shared/load-failure';
-import { PageOf } from '../shared/page-of';
+import { PageOf, Pagination } from '../shared/page-of';
 import { Paginator } from '../shared/paginator';
 import { Roles } from '../shared/roles';
 import { RowsSkeleton } from '../shared/rows-skeleton';
@@ -106,7 +106,7 @@ export class EmployeesPage {
     isValid: value => (ROLES as readonly string[]).includes(value),
   });
   protected readonly status = queryListSignal('status', { isValid: value => STATUSES.has(value) });
-  protected readonly sorting = sortQuery(['firstName', 'email']);
+  protected readonly sorting = sortQuery(['first_name', 'email']);
   protected readonly paging = pageQuery();
 
   protected readonly roleOptions = computed(() =>
@@ -118,17 +118,16 @@ export class EmployeesPage {
   ]);
 
   protected readonly employees = httpResource<PageOf<Person>>(() => {
-    const sort = this.sorting.sort();
+    const sort = formatSort(this.sorting.sort());
     const status = this.status()[0];
     return {
       url: `${API}/employees`,
       params: {
-        page: this.paging.page() - 1,
-        size: this.paging.size(),
-        ...(sort && { sortBy: sort.column, sortDirection: sort.direction === 'descending' ? 'DESC' : 'ASC' }),
-        ...(this.find().trim() && { search: this.find().trim() }),
+        ...this.paging.params(),
+        ...(sort && { sort }),
+        ...(this.find().trim() && { q: this.find().trim() }),
         ...(this.roles().length && { roles: this.roles().join(',') }),
-        ...(status && { isVerified: status === 'verified' }),
+        ...(status && { is_verified: status === 'verified' }),
       },
     };
   });
@@ -140,7 +139,7 @@ export class EmployeesPage {
   );
 
   constructor() {
-    effect(() => this.stayWithinPages(this.page()?.pagination.totalPages));
+    effect(() => this.stayWithinPages(this.page()?.pagination));
   }
 
   protected search(text: string): void {
@@ -172,7 +171,8 @@ export class EmployeesPage {
   }
 
   /** Goes back to the last page there is when the one shown is gone, such as after its last person was deleted. */
-  private stayWithinPages(pages: number | undefined): void {
+  private stayWithinPages(pagination: Pagination | undefined): void {
+    const pages = pagination && Math.ceil(pagination.total / pagination.limit);
     if (pages && this.paging.page() > pages) {
       this.paging.set(pages);
     }

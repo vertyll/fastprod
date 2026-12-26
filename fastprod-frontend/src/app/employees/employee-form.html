@@ -1,11 +1,11 @@
 <form [formGroup]="form" (ngSubmit)="save()">
   <ui-form-section [heading]="'common.person' | translate">
     <ui-form-grid>
-      <ui-field required [label]="'common.firstName' | translate" [error]="errorOf('firstName')">
-        <input uiInput type="text" autocomplete="off" formControlName="firstName" />
+      <ui-field required [label]="'common.firstName' | translate" [error]="errorOf('first_name')">
+        <input uiInput type="text" autocomplete="off" formControlName="first_name" />
       </ui-field>
-      <ui-field required [label]="'common.lastName' | translate" [error]="errorOf('lastName')">
-        <input uiInput type="text" autocomplete="off" formControlName="lastName" />
+      <ui-field required [label]="'common.lastName' | translate" [error]="errorOf('last_name')">
+        <input uiInput type="text" autocomplete="off" formControlName="last_name" />
       </ui-field>
       <ui-field uiFormWide required [label]="'common.email' | translate" [error]="errorOf('email')">
         <input uiInput type="email" autocomplete="off" formControlName="email" />
@@ -14,10 +14,10 @@
   </ui-form-section>
   <ui-form-section [heading]="'employees.form.access' | translate">
     <ui-form-grid>
-      <ui-field uiFormWide required [label]="'common.roles' | translate" [error]="errorOf('roleNames')">
+      <ui-field uiFormWide required [label]="'common.roles' | translate" [error]="errorOf('role_names')">
         <ui-select
           multiple
-          formControlName="roleNames"
+          formControlName="role_names"
           [options]="roles()"
           [placeholder]="'employees.form.selectRoles' | translate"
         />

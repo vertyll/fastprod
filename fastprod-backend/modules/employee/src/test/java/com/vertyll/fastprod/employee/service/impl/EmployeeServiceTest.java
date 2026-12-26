@@ -196,9 +196,8 @@ class EmployeeServiceTest {
         Page<Account> page = new PageImpl<>(List.of(ACTIVE));
         when(accounts.findActive(any(), any(Pageable.class))).thenReturn(page);
 
-        Page<EmployeeResponseDto> result = employeeService.getAllEmployees(
-            new EmployeeFilterDto(0, 10, null, null, null, null, null, true, "admin, employee ,", "jo")
-        );
+        Page<EmployeeResponseDto> result = employeeService
+            .getAllEmployees(new EmployeeFilterDto(0, 10, null, null, null, null, true, "admin, employee ,", "jo"));
 
         verify(accounts).findActive(search.capture(), any(Pageable.class));
         assertEquals(Set.of("admin", "employee"), search.getValue().roleNames());

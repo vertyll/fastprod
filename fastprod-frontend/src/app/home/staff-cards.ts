@@ -36,10 +36,10 @@ export class StaffCards {
   protected readonly fullName = fullName;
   protected readonly newest = httpResource<PageOf<Person>>(() => ({
     url: `${API}/employees`,
-    params: { size: 5, sortBy: 'createdAt', sortDirection: 'DESC' },
+    params: { limit: 5, sort: '-created_at' },
   }));
   protected readonly unverified = httpResource<PageOf<Person>>(() => ({
     url: `${API}/employees`,
-    params: { size: 1, isVerified: false },
+    params: { limit: 1, is_verified: false },
   }));
 }

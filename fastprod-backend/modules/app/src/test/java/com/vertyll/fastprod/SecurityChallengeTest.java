@@ -31,7 +31,7 @@ class SecurityChallengeTest {
 
     @Test
     void aCallWithoutATokenIsChallengedForOne() throws Exception {
-        mvc.perform(get("/api/users/me"))
+        mvc.perform(get("/users/me"))
             .andExpect(status().isUnauthorized())
             .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer ")))
             .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, not(containsString("error="))))
@@ -41,7 +41,7 @@ class SecurityChallengeTest {
 
     @Test
     void aCallWithAnUnreadableTokenIsToldTheTokenIsInvalid() throws Exception {
-        mvc.perform(get("/api/users/me").header(HttpHeaders.AUTHORIZATION, "Bearer not-a-token"))
+        mvc.perform(get("/users/me").header(HttpHeaders.AUTHORIZATION, "Bearer not-a-token"))
             .andExpect(status().isUnauthorized())
             .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer error=\"invalid_token\"")))
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))

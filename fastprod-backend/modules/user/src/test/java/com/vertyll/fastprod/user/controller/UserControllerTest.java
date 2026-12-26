@@ -11,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -24,6 +25,9 @@ import com.vertyll.fastprod.sharedinfrastructure.exception.GlobalExceptionHandle
 import com.vertyll.fastprod.user.dto.ProfileUpdateDto;
 import com.vertyll.fastprod.user.dto.UserResponseDto;
 import com.vertyll.fastprod.user.service.UserService;
+
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -53,6 +57,11 @@ class UserControllerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(userController)
             .setControllerAdvice(new GlobalExceptionHandler())
             .setValidator(validator)
+            .setMessageConverters(
+                new JacksonJsonHttpMessageConverter(
+                    JsonMapper.builder().propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE).build()
+                )
+            )
             .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
             .build();
         token = Jwt.withTokenValue("t")
@@ -77,7 +86,7 @@ class UserControllerTest {
             new UserResponseDto(1L, "Jan", "Kowalski", "jan@example.com", Set.of(RoleType.USER), true, null)
         );
 
-        mockMvc.perform(get("/api/users/me"))
+        mockMvc.perform(get("/users/me"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.email").value("jan@example.com"))
             .andExpect(jsonPath("$.roles[0]").value("USER"));
@@ -91,19 +100,19 @@ class UserControllerTest {
 
         mockMvc
             .perform(
-                put("/api/users/me/profile").contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"firstName\":\"Janusz\",\"lastName\":\"Nowak\"}")
+                put("/users/me/profile").contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"first_name\":\"Janusz\",\"last_name\":\"Nowak\"}")
             )
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.firstName").value("Janusz"));
+            .andExpect(jsonPath("$.first_name").value("Janusz"));
     }
 
     @Test
     void updateProfile_WhenNameBlank_ShouldReturnBadRequest() throws Exception {
         mockMvc
             .perform(
-                put("/api/users/me/profile").contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"firstName\":\"\",\"lastName\":\"\"}")
+                put("/users/me/profile").contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"first_name\":\"\",\"last_name\":\"\"}")
             )
             .andExpect(status().isBadRequest());
 

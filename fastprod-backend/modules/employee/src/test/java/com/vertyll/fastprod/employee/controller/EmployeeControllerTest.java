@@ -9,8 +9,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
@@ -23,7 +25,8 @@ import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 import com.vertyll.fastprod.sharedinfrastructure.exception.GlobalExceptionHandler;
 
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -38,6 +41,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -52,7 +56,8 @@ class EmployeeControllerTest {
     @InjectMocks
     private EmployeeController employeeController;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JsonMapper objectMapper =
+            JsonMapper.builder().propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE).build();
     private EmployeeCreateDto createDto;
     private EmployeeUpdateDto updateDto;
     private EmployeeResponseDto responseDto;
@@ -65,6 +70,7 @@ class EmployeeControllerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(employeeController)
             .setControllerAdvice(new GlobalExceptionHandler())
             .setValidator(validator)
+            .setMessageConverters(new JacksonJsonHttpMessageConverter(objectMapper))
             .build();
 
         createDto = new EmployeeCreateDto("John", "Doe", "john@example.com", "password123", Set.of("EMPLOYEE"));
@@ -94,13 +100,14 @@ class EmployeeControllerTest {
 
         mockMvc
             .perform(
-                post("/api/employees").contentType(MediaType.APPLICATION_JSON)
+                post("/employees").contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(createDto))
             )
             .andDo(print())
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.id").value(1))
-            .andExpect(jsonPath("$.firstName").value("John"));
+            .andExpect(header().string(HttpHeaders.LOCATION, "employees/1"))
+            .andExpect(jsonPath("$.id").value("1"))
+            .andExpect(jsonPath("$.first_name").value("John"));
 
         verify(employeeService).createEmployee(any(EmployeeCreateDto.class));
     }
@@ -112,7 +119,7 @@ class EmployeeControllerTest {
 
         mockMvc
             .perform(
-                post("/api/employees").contentType(MediaType.APPLICATION_JSON)
+                post("/employees").contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(invalidCreateDto))
             )
             .andDo(print())
@@ -128,7 +135,7 @@ class EmployeeControllerTest {
 
         mockMvc
             .perform(
-                put("/api/employees/1").contentType(MediaType.APPLICATION_JSON)
+                put("/employees/1").contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(updateDto))
             )
             .andDo(print())
@@ -144,7 +151,7 @@ class EmployeeControllerTest {
 
         mockMvc
             .perform(
-                put("/api/employees/1").contentType(MediaType.APPLICATION_JSON)
+                put("/employees/1").contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(updateDto))
             )
             .andDo(print())
@@ -156,11 +163,11 @@ class EmployeeControllerTest {
     void getEmployee_WhenExists_ShouldReturnEmployee() throws Exception {
         when(employeeService.getEmployeeById(1L)).thenReturn(responseDto);
 
-        mockMvc.perform(get("/api/employees/1"))
+        mockMvc.perform(get("/employees/1"))
             .andDo(print())
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(1))
-            .andExpect(jsonPath("$.firstName").value("John"));
+            .andExpect(jsonPath("$.id").value("1"))
+            .andExpect(jsonPath("$.first_name").value("John"));
 
         verify(employeeService).getEmployeeById(1L);
     }
@@ -170,7 +177,7 @@ class EmployeeControllerTest {
         when(employeeService.getEmployeeById(1L))
             .thenThrow(new ApiException("errors.employee.notFound", HttpStatus.NOT_FOUND));
 
-        mockMvc.perform(get("/api/employees/1"))
+        mockMvc.perform(get("/employees/1"))
             .andDo(print())
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.detail").value("errors.employee.notFound"));
@@ -180,7 +187,7 @@ class EmployeeControllerTest {
     void deleteEmployee_WhenExists_ShouldReturnSuccess() throws Exception {
         doNothing().when(employeeService).deleteEmployee(1L);
 
-        mockMvc.perform(delete("/api/employees/1")).andDo(print()).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/employees/1")).andDo(print()).andExpect(status().isNoContent());
 
         verify(employeeService).deleteEmployee(1L);
     }
@@ -190,7 +197,7 @@ class EmployeeControllerTest {
         doThrow(new ApiException("errors.employee.notFound", HttpStatus.NOT_FOUND)).when(employeeService)
             .deleteEmployee(1L);
 
-        mockMvc.perform(delete("/api/employees/1"))
+        mockMvc.perform(delete("/employees/1"))
             .andDo(print())
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.detail").value("errors.employee.notFound"));

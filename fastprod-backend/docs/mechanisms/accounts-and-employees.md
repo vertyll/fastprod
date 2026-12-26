@@ -3,7 +3,7 @@
 How a person gets a local account, and how an administrator creates an employee.
 
 Keycloak owns the person. The back-end keeps a copy in PostgreSQL, created the first time the front-end asks who is
-signed in (`GET /api/session`, or `GET /api/users/me`) and updated from the token on every such call: email, name,
+signed in (`GET /session`, or `GET /users/me`) and updated from the token on every such call: email, name,
 verification and realm roles.
 
 Employees are created by an administrator rather than by signing up. The back-end creates the Keycloak account through

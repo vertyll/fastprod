@@ -39,7 +39,7 @@ sequenceDiagram
    Security's saved request by `ReturnPage` (a path on this site only), or on `/`. A sign-in that fails lands on
    `/?login=failed`. A page that needs a session, and an API call whose session has ended, send the reader to sign in
    with the page they are on.
-4. The front-end asks `GET /api/session` who is signed in. The answer creates or updates the person's copy in the
+4. The front-end asks `GET /session` who is signed in. The answer creates or updates the person's copy in the
    database ([Accounts and employees](../fastprod-backend/docs/mechanisms/accounts-and-employees.md)) and carries the
    roles `ADMIN`, `MANAGER`, `EMPLOYEE` and `USER` as Keycloak grants them; for a visitor it names nobody.
 
@@ -51,7 +51,7 @@ so there the cookies are `FASTPROD_SESSION` and `XSRF-TOKEN` and neither is `Sec
 ## Account actions
 
 The profile page changes the password and turns the second factor on and off on Keycloak's own pages, so no password
-and no TOTP secret passes through the application. `GET /api/users/me/second-factor` reads the caller's OTP
+and no TOTP secret passes through the application. `GET /users/me/second-factor` reads the caller's OTP
 credential from Keycloak's account API (`/realms/fastprod/account/credentials`) with the caller's own access token,
 which carries the `account` audience and the `manage-account` role every account gets, so the application needs no
 right to read anyone else's credentials. The page then sends the signed-in browser to
@@ -83,7 +83,7 @@ The session lives in Redis for ten hours, and its access token is refreshed once
 
 ## Signing out
 
-The front-end posts to `/api/auth/logout`. The back-end ends its session and answers with Keycloak's end-session
+The front-end posts to `/auth/logout`. The back-end ends its session and answers with Keycloak's end-session
 address, carrying the ID token; the browser follows it, Keycloak ends its session and returns to the front-end.
 
 ## CSRF
@@ -109,7 +109,7 @@ shares with the application and for a year, and each reads whenever a page loads
 
 The language goes both ways. The sign-in page opens in the application's language, sent as `ui_locales`; Keycloak shows
 a signed-in person their account's language instead, so the application stores a signed-in person's choice there at
-once, through `PUT /api/users/me/language`, and again before an account action. The language the reader last chose,
+once, through `PUT /users/me/language`, and again before an account action. The language the reader last chose,
 in the application or in Keycloak's own menu, is kept in the cookie `ui_locale_fastprod`, which both write, under the
 domain Keycloak shares with the application, the parent of Keycloak's host (on localhost, every port), and for a year:
 the front-end, which also keeps the `lang` cookie the back-end reads in step with it, reads it whenever a page loads and
