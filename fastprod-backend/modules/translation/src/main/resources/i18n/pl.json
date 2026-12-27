@@ -173,6 +173,7 @@
   "pagination.page": "{page} z {pages}",
   "pagination.pageSize": "Na stronie",
   "pagination.previous": "Poprzednia strona",
+  "pagination.total": "Łącznie {total}",
   "picture.drag": "Przeciągnij, aby przesunąć zdjęcie",
   "picture.hold": "Przytrzymaj spację i przeciągnij, aby przesunąć zdjęcie",
   "picture.larger": "Powiększ",

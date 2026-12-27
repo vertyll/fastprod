@@ -173,6 +173,7 @@
   "pagination.page": "{page} of {pages}",
   "pagination.pageSize": "Per page",
   "pagination.previous": "Previous page",
+  "pagination.total": "{total} in all",
   "picture.drag": "Drag to move the picture",
   "picture.hold": "Hold the space bar and drag to move the picture",
   "picture.larger": "Zoom in",
