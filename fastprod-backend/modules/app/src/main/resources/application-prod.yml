@@ -47,6 +47,9 @@ application:
       file-output-path: ${FILE_UPLOAD_PATH}
   frontend:
     url: ${FRONTEND_URL}
+  paging:
+    cursor-key: ${CURSOR_KEY}
+    public-url: ${FRONTEND_URL}/api
 
 logging:
   level:

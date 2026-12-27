@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -40,9 +40,9 @@ import { fullName, Person } from '../core/person';
 import { ROLES } from '../core/session/role';
 import { Session } from '../core/session/session';
 import { latest } from '../shared/latest';
-import { formatSort, pageQuery, sortQuery } from '../shared/list-query';
+import { cursorQuery, formatSort, sortQuery } from '../shared/list-query';
 import { LoadFailure } from '../shared/load-failure';
-import { PageOf, Pagination } from '../shared/page-of';
+import { PageOf } from '../shared/page-of';
 import { Paginator } from '../shared/paginator';
 import { Roles } from '../shared/roles';
 import { RowsSkeleton } from '../shared/rows-skeleton';
@@ -107,7 +107,7 @@ export class EmployeesPage {
   });
   protected readonly status = queryListSignal('status', { isValid: value => STATUSES.has(value) });
   protected readonly sorting = sortQuery(['first_name', 'email']);
-  protected readonly paging = pageQuery();
+  protected readonly paging = cursorQuery(() => this.page());
 
   protected readonly roleOptions = computed(() =>
     ROLES.map(role => ({ value: role as string, label: this.translate.instant(`roles.${role}`) as string })),
@@ -138,10 +138,6 @@ export class EmployeesPage {
     computed(() => (this.page()?.items ?? []).map(({ id }) => id).filter(id => id !== this.session.me()?.id)),
   );
 
-  constructor() {
-    effect(() => this.stayWithinPages(this.page()?.pagination));
-  }
-
   protected search(text: string): void {
     if (text !== this.find()) {
       this.narrow(() => this.find.set(text));
@@ -167,14 +163,6 @@ export class EmployeesPage {
   protected async deleteChosen(): Promise<void> {
     if (await this.actions.deleteAll([...this.selection.ids()])) {
       this.employees.reload();
-    }
-  }
-
-  /** Goes back to the last page there is when the one shown is gone, such as after its last person was deleted. */
-  private stayWithinPages(pagination: Pagination | undefined): void {
-    const pages = pagination && Math.ceil(pagination.total / pagination.limit);
-    if (pages && this.paging.page() > pages) {
-      this.paging.set(pages);
     }
   }
 }

@@ -1,11 +1,10 @@
-package com.vertyll.fastprod.sharedinfrastructure.dto;
+package com.vertyll.fastprod.sharedinfrastructure.paging;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 
@@ -15,10 +14,11 @@ import com.google.common.base.CaseFormat;
 import com.google.common.base.Splitter;
 
 /**
- * The part of a list a client asks for, once its limits are checked: how many entries to skip, how many to give, and
- * the fields to sort by, separated by commas, each with {@code -} before it to go from the last to the first.
+ * The part of a list a client asks for, once its limits are checked: from where, none for the start, how many entries
+ * to
+ * give, and the fields to sort by, separated by commas, each with {@code -} before it to go from the last to the first.
  */
-public record PageQuery(@Nullable Integer offset, @Nullable Integer limit, @Nullable String sort) {
+public record PageQuery(@Nullable PageCursor cursor, @Nullable Integer limit, @Nullable String sort) {
 
     public static final int MAX_LIMIT = 100;
 
@@ -28,7 +28,7 @@ public record PageQuery(@Nullable Integer offset, @Nullable Integer limit, @Null
     private static final Splitter FIELDS = Splitter.on(',').trimResults().omitEmptyStrings();
 
     /**
-     * The same as Spring Data takes it. The order always ends in the id, so entries that are otherwise equal keep their
+     * The page to read. The order always ends in the id, so entries that are otherwise equal keep their
      * place from page to page.
      *
      * @param sortable
@@ -36,9 +36,9 @@ public record PageQuery(@Nullable Integer offset, @Nullable Integer limit, @Null
      * @throws ApiException
      *     {@code validation.invalid} when it asks for another
      */
-    public Pageable toPageable(Set<String> sortable) {
-        return new OffsetPageRequest(
-            offset == null ? 0 : offset,
+    public PageRequest toPageRequest(Set<String> sortable) {
+        return new PageRequest(
+            cursor == null ? PageCursor.FIRST : cursor,
             limit == null ? USUAL_LIMIT : limit,
             Sort.by(orders(sortable))
         );

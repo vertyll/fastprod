@@ -105,11 +105,17 @@ class SignInTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.user.email").value("jan@example.com"))
             .andExpect(jsonPath("$.user.roles[0]").value("MANAGER"));
-        mvc.perform(get("/employees?offset=5&limit=2&sort=-last_name&first_name=nobody").cookie(person.cookies()))
+        mvc.perform(get("/employees?limit=2&sort=-last_name&first_name=nobody").cookie(person.cookies()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items").isEmpty())
-            .andExpect(jsonPath("$.pagination.offset").value(5))
-            .andExpect(jsonPath("$.pagination.limit").value(2));
+            .andExpect(jsonPath("$.total").value(0))
+            .andExpect(
+                jsonPath("$.self")
+                    .value("http://localhost:4200/api/employees?limit=2&sort=-last_name&first_name=nobody")
+            )
+            .andExpect(jsonPath("$.last").value(containsString("&first_name=nobody&cursor=")))
+            .andExpect(jsonPath("$.next").doesNotExist());
+        mvc.perform(get("/employees?cursor=nonsense").cookie(person.cookies())).andExpect(status().isBadRequest());
         mvc.perform(get("/employees?limit=101").cookie(person.cookies()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors.limit[0]").value("validation.page.limitMax"));

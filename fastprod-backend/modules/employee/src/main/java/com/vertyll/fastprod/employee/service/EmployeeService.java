@@ -2,12 +2,11 @@ package com.vertyll.fastprod.employee.service;
 
 import jakarta.transaction.Transactional;
 
-import org.springframework.data.domain.Page;
-
 import com.vertyll.fastprod.employee.dto.EmployeeCreateDto;
 import com.vertyll.fastprod.employee.dto.EmployeeFilterDto;
 import com.vertyll.fastprod.employee.dto.EmployeeResponseDto;
 import com.vertyll.fastprod.employee.dto.EmployeeUpdateDto;
+import com.vertyll.fastprod.sharedinfrastructure.paging.CursorPage;
 
 public interface EmployeeService {
     @Transactional
@@ -18,7 +17,7 @@ public interface EmployeeService {
 
     EmployeeResponseDto getEmployeeById(Long id);
 
-    Page<EmployeeResponseDto> getAllEmployees(EmployeeFilterDto filterDto);
+    CursorPage<EmployeeResponseDto> getAllEmployees(EmployeeFilterDto filterDto);
 
     @Transactional
     void deleteEmployee(Long id);

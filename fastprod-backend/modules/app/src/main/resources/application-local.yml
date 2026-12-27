@@ -39,6 +39,9 @@ application:
       file-output-path: ./uploads
   frontend:
     url: http://localhost:4200
+  paging:
+    cursor-key: ZmFzdHByb2QtbG9jYWwtY3Vyc29yLWtleS0zMmJ5dGU=
+    public-url: http://localhost:4200/api
 
 logging:
   level:

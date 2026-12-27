@@ -4,7 +4,6 @@ import java.net.URI;
 
 import jakarta.validation.Valid;
 
-import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,6 +21,7 @@ import com.vertyll.fastprod.employee.dto.EmployeeFilterDto;
 import com.vertyll.fastprod.employee.dto.EmployeeResponseDto;
 import com.vertyll.fastprod.employee.dto.EmployeeUpdateDto;
 import com.vertyll.fastprod.employee.service.EmployeeService;
+import com.vertyll.fastprod.sharedinfrastructure.paging.CursorPage;
 import com.vertyll.fastprod.sharedinfrastructure.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -70,7 +70,7 @@ public class EmployeeController {
     public ResponseEntity<PageResponse<EmployeeResponseDto>> getAllEmployees(
         @Valid @ModelAttribute EmployeeFilterDto filterDto
     ) {
-        Page<EmployeeResponseDto> employees = employeeService.getAllEmployees(filterDto);
+        CursorPage<EmployeeResponseDto> employees = employeeService.getAllEmployees(filterDto);
         return ResponseEntity.ok(PageResponse.from(employees));
     }
 

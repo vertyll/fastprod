@@ -3,6 +3,8 @@ package com.vertyll.fastprod.employee.dto;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Sort;
 
+import com.vertyll.fastprod.sharedinfrastructure.paging.PageCursor;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -20,10 +22,11 @@ class EmployeeFilterDtoTest {
 
     @Test
     void thePageFollowsTheQuery() {
-        EmployeeFilterDto filter = new EmployeeFilterDto(20, 10, "-email", null, null, null, null, null, null);
+        EmployeeFilterDto filter =
+                new EmployeeFilterDto(PageCursor.LAST, 10, "-email", null, null, null, null, null, null);
 
-        assertEquals(20, filter.toPageable().getOffset());
-        assertEquals(10, filter.toPageable().getPageSize());
-        assertEquals(Sort.Direction.DESC, filter.toPageable().getSort().iterator().next().getDirection());
+        assertEquals(PageCursor.LAST, filter.toPageRequest().from());
+        assertEquals(10, filter.toPageRequest().limit());
+        assertEquals(Sort.Direction.DESC, filter.toPageRequest().sort().iterator().next().getDirection());
     }
 }

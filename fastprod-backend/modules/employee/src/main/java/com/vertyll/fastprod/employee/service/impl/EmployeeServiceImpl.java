@@ -1,5 +1,6 @@
 package com.vertyll.fastprod.employee.service.impl;
 
+import com.vertyll.fastprod.sharedinfrastructure.paging.CursorPage;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 import com.vertyll.fastprod.employee.dto.EmployeeCreateDto;
 import com.vertyll.fastprod.employee.dto.EmployeeResponseDto;
@@ -13,7 +14,6 @@ import com.vertyll.fastprod.user.api.UserAccounts.Account;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -76,7 +76,7 @@ class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public Page<EmployeeResponseDto> getAllEmployees(EmployeeFilterDto filterDto) {
+    public CursorPage<EmployeeResponseDto> getAllEmployees(EmployeeFilterDto filterDto) {
         UserAccounts.AccountSearch search = new UserAccounts.AccountSearch(
             filterDto.firstName(),
             filterDto.lastName(),
@@ -85,7 +85,7 @@ class EmployeeServiceImpl implements EmployeeService {
             roleNames(filterDto.roles()),
             filterDto.q()
         );
-        return accounts.findActive(search, filterDto.toPageable()).map(employeeMapper::toResponseDto);
+        return accounts.findActive(search, filterDto.toPageRequest()).map(employeeMapper::toResponseDto);
     }
 
     @Override

@@ -4,10 +4,10 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
+import com.vertyll.fastprod.sharedinfrastructure.paging.CursorPage;
+import com.vertyll.fastprod.sharedinfrastructure.paging.PageRequest;
 
 /**
  * The accounts an administrator manages: each one is a Keycloak account and its record here, kept in step, so a
@@ -27,7 +27,7 @@ public interface UserAccounts {
     Optional<Account> find(long id);
 
     /** The active accounts the search matches, a page at a time. */
-    Page<Account> findActive(AccountSearch search, Pageable pageable);
+    CursorPage<Account> findActive(AccountSearch search, PageRequest page);
 
     /**
      * Changes an account's details, and its password and roles when the changes name them.

@@ -12,9 +12,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 
 import com.vertyll.fastprod.employee.dto.EmployeeCreateDto;
@@ -24,6 +21,9 @@ import com.vertyll.fastprod.employee.dto.EmployeeUpdateDto;
 import com.vertyll.fastprod.employee.mapper.EmployeeMapper;
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
+import com.vertyll.fastprod.sharedinfrastructure.paging.CursorPage;
+import com.vertyll.fastprod.sharedinfrastructure.paging.PageCursor;
+import com.vertyll.fastprod.sharedinfrastructure.paging.PageRequest;
 import com.vertyll.fastprod.user.api.UserAccounts;
 import com.vertyll.fastprod.user.api.UserAccounts.Account;
 
@@ -193,16 +193,16 @@ class EmployeeServiceTest {
 
     @Test
     void getAllEmployees_ShouldSearchWithTheFilterAndItsRoleNames() {
-        Page<Account> page = new PageImpl<>(List.of(ACTIVE));
-        when(accounts.findActive(any(), any(Pageable.class))).thenReturn(page);
+        CursorPage<Account> page = new CursorPage<>(List.of(ACTIVE), 1, PageCursor.FIRST, null, null);
+        when(accounts.findActive(any(), any(PageRequest.class))).thenReturn(page);
 
-        Page<EmployeeResponseDto> result = employeeService
-            .getAllEmployees(new EmployeeFilterDto(0, 10, null, null, null, null, true, "admin, employee ,", "jo"));
+        CursorPage<EmployeeResponseDto> result = employeeService
+            .getAllEmployees(new EmployeeFilterDto(null, 10, null, null, null, null, true, "admin, employee ,", "jo"));
 
-        verify(accounts).findActive(search.capture(), any(Pageable.class));
+        verify(accounts).findActive(search.capture(), any(PageRequest.class));
         assertEquals(Set.of("admin", "employee"), search.getValue().roleNames());
         assertEquals("jo", search.getValue().text());
-        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.total());
     }
 
     @Test

@@ -1,12 +1,13 @@
-/** Where a page stands in the whole list: after how many entries it begins, and how many it may have. */
-export interface Pagination {
-  total: number;
-  offset: number;
-  limit: number;
-}
-
-/** A page of a list that can grow, as the back end sends it. */
+/** A page of a list that can grow, as the back end sends it, with the address of each page one can go to from it. */
 export interface PageOf<T> {
   items: T[];
-  pagination: Pagination;
+  /** How many entries the whole list has. */
+  total: number;
+  self: string;
+  first: string;
+  /** None on the first page. */
+  prev?: string;
+  /** None on the last page. */
+  next?: string;
+  last: string;
 }

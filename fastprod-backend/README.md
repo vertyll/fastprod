@@ -41,9 +41,14 @@ requires a token for the rest.
 - An identifier is a string in JSON, which `Identifier` in `common` makes of the number in the code; a path whose
   identifier is no number answers `404`.
 - What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
-- A list that can grow comes by pages: `?offset=` says how many entries to skip and `?limit=` how many to give, up to
-  100, and the answer is `{ "items": [], "pagination": { "total": 0, "offset": 0, "limit": 10 } }`. `?q=` searches it,
-  and `?sort=-last_name,email` orders it, `-` for descending.
+- A list that can grow comes by pages of `?limit=` entries, up to 100, with how many there are in all in `total` and the
+  whole addresses of the pages one can go to: `self`, `first`, `prev`, `next` and `last`. `prev` is left out on the
+  first page and `next` on the last. `?q=` searches the list, and `?sort=-last_name,email` orders it, `-` for
+  descending.
+- A page starts from a cursor, the `?cursor=` in those addresses, rather than from a number of entries to skip, so
+  nothing repeats and nothing is left out while others change the list. `CursorPage` in `common` reads the page, and
+  `CursorSeal` encrypts the cursor with `CURSOR_KEY` and binds it to the path, the filters and the order: with others it
+  answers `400`.
 
 ## Database
 
@@ -80,15 +85,16 @@ The `local` profile is the default and points at the local containers; it listen
 
 The image runs with the `prod` profile, which takes its settings from the environment:
 
-| Variable                                                                | Purpose                                                                |
-|-------------------------------------------------------------------------|------------------------------------------------------------------------|
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`                                  | PostgreSQL                                                             |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`                            | Redis, which holds the sessions, reached over TLS                      |
-| `INTERNAL_CA_CERT`                                                      | the certificate Redis's own is verified against, `file:` before a path |
-| `KEYCLOAK_REALM_URL`                                                    | the realm at its public address                                        |
-| `KEYCLOAK_BACKCHANNEL_REALM_URL`                                        | the same realm at Keycloak's in-cluster address                        |
-| `KEYCLOAK_CLIENT_SECRET`                                                | the `fastprod-frontend` client that signs users in                     |
-| `KEYCLOAK_ADMIN_CLIENT_SECRET`                                          | the `fastprod-backend` client that manages accounts                    |
-| `FRONTEND_URL`                                                          | the application's address, which signing out returns to                |
-| `FILE_UPLOAD_PATH`                                                      | where pictures are written                                             |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP                                                                   |
+| Variable                                                                | Purpose                                                                               |
+|-------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`                                  | PostgreSQL                                                                            |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`                            | Redis, which holds the sessions, reached over TLS                                     |
+| `INTERNAL_CA_CERT`                                                      | the certificate Redis's own is verified against, `file:` before a path                |
+| `KEYCLOAK_REALM_URL`                                                    | the realm at its public address                                                       |
+| `KEYCLOAK_BACKCHANNEL_REALM_URL`                                        | the same realm at Keycloak's in-cluster address                                       |
+| `KEYCLOAK_CLIENT_SECRET`                                                | the `fastprod-frontend` client that signs users in                                    |
+| `KEYCLOAK_ADMIN_CLIENT_SECRET`                                          | the `fastprod-backend` client that manages accounts                                   |
+| `FRONTEND_URL`                                                          | the application's address, which signing out returns to and links in lists begin with |
+| `CURSOR_KEY`                                                            | the AES key that seals cursors: `openssl rand -base64 32`                             |
+| `FILE_UPLOAD_PATH`                                                      | where pictures are written                                                            |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP                                                                                  |

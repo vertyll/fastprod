@@ -4,14 +4,14 @@
   <div class="stats">
     <ui-card>
       @if (newest.hasValue()) {
-        <ui-stat [label]="'nav.employees' | translate" [value]="newest.value().pagination.total.toString()" />
+        <ui-stat [label]="'nav.employees' | translate" [value]="newest.value().total.toString()" />
       } @else {
         <ui-skeleton />
       }
     </ui-card>
     <ui-card>
       @if (unverified.hasValue()) {
-        <ui-stat [label]="'home.unverified' | translate" [value]="unverified.value().pagination.total.toString()" />
+        <ui-stat [label]="'home.unverified' | translate" [value]="unverified.value().total.toString()" />
       } @else {
         <ui-skeleton />
       }

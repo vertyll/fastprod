@@ -256,7 +256,6 @@
   "validation.lastName.required": "Last name is required",
   "validation.page.limitMax": "A page can have at most 100 entries",
   "validation.page.limitMin": "A page must have at least 1 entry",
-  "validation.page.offsetMin": "The number of entries to skip must not be negative",
   "validation.password.minLength": "Password must be at least {min, plural, one {# character} other {# characters}} long",
   "validation.password.mismatch": "Passwords must match",
   "validation.password.required": "Password is required",

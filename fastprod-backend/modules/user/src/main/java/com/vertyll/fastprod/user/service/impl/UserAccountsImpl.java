@@ -8,13 +8,13 @@ import java.util.stream.Collectors;
 import jakarta.persistence.criteria.Join;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vertyll.fastprod.sharedinfrastructure.paging.CursorPage;
+import com.vertyll.fastprod.sharedinfrastructure.paging.PageRequest;
 import com.vertyll.fastprod.file.api.ProfilePictures;
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
@@ -69,8 +69,14 @@ class UserAccountsImpl implements UserAccounts {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<Account> findActive(AccountSearch search, Pageable pageable) {
-        return userRepository.findAll(specification(search), pageable).map(this::toAccount);
+    public CursorPage<Account> findActive(AccountSearch search, PageRequest page) {
+        Specification<User> searched = specification(search);
+        return CursorPage.<User>read(
+            page,
+            userRepository.count(searched),
+            (from, limit) -> userRepository
+                .findBy(searched, query -> query.sortBy(page.sort()).limit(limit).scroll(from))
+        ).map(this::toAccount);
     }
 
     @Override

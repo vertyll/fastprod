@@ -20,6 +20,13 @@ const ADA = {
   picture_url: null,
 };
 
+/** A page as the back end sends it, with links that carry the cursors given. */
+function listOf(items: object[], total: number, cursors: { prev?: string; next?: string } = {}) {
+  const link = (cursor: string) => `https://fastprod.example/api/employees?cursor=${cursor}`;
+  const links = Object.fromEntries(Object.entries(cursors).map(([name, cursor]) => [name, link(cursor)]));
+  return { items, total, self: link('here'), first: link(''), last: link('end'), ...links };
+}
+
 describe('EmployeesPage', () => {
   async function open(url: string, role: Role = 'ADMIN') {
     TestBed.configureTestingModule({
@@ -46,10 +53,12 @@ describe('EmployeesPage', () => {
   }
 
   it('asks for what the address says', async () => {
-    const { answer } = await open('/employees?find=ada&role=ADMIN&role=USER&status=verified&sort=-email&page=2');
+    const { answer } = await open(
+      '/employees?find=ada&role=ADMIN&role=USER&status=verified&sort=-email&page=2&cursor=here',
+    );
 
-    expect(await answer({ items: [ADA], pagination: { total: 11, offset: 0, limit: 10 } })).toMatchObject({
-      offset: '10',
+    expect(await answer(listOf([ADA], 11))).toMatchObject({
+      cursor: 'here',
       limit: '10',
       q: 'ada',
       roles: 'ADMIN,USER',
@@ -58,19 +67,38 @@ describe('EmployeesPage', () => {
     });
   });
 
-  it('goes back to the last page there is', async () => {
-    const { answer } = await open('/employees?page=3');
-    await answer({ items: [], pagination: { total: 11, offset: 0, limit: 10 } });
+  it('follows the links between the pages', async () => {
+    const { answer, page } = await open('/employees');
+    const press = (name: string) => page().querySelector<HTMLButtonElement>(`nav [aria-label="pagination.${name}"]`)!;
+    expect(await answer(listOf([ADA], 48, { next: 'second' }))).toEqual({ limit: '10' });
+    await vi.waitFor(() => expect(press('next').disabled).toBe(false));
 
-    expect(await answer({ items: [ADA], pagination: { total: 11, offset: 0, limit: 10 } })).toMatchObject({
-      offset: '10',
+    press('next').click();
+    expect(await answer(listOf([ADA], 48, { prev: 'start', next: 'third' }))).toEqual({
+      limit: '10',
+      cursor: 'second',
     });
-    expect(TestBed.inject(Router).url).toContain('page=2');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toContain('page=2&cursor=second'));
+
+    press('last').click();
+    expect(await answer(listOf([ADA], 48, { prev: 'fourth' }))).toEqual({ limit: '10', cursor: 'end' });
+    await vi.waitFor(() => expect(press('last').disabled).toBe(true));
+
+    press('first').click();
+    expect(await answer(listOf([ADA], 48, { next: 'second' }))).toEqual({ limit: '10' });
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/employees'));
+  });
+
+  it('goes back when all that was on the page is gone', async () => {
+    const { answer } = await open('/employees?page=2&cursor=second');
+    await answer(listOf([], 10, { prev: 'end' }));
+
+    expect(await answer(listOf([ADA], 10))).toMatchObject({ cursor: 'end' });
   });
 
   it('lets only an administrator change anything', async () => {
     const { answer, page } = await open('/employees', 'MANAGER');
-    await answer({ items: [ADA], pagination: { total: 1, offset: 0, limit: 10 } });
+    await answer(listOf([ADA], 1));
 
     await vi.waitFor(() => expect(page().textContent).toContain('Ada Lovelace'));
     expect(page().textContent).not.toContain('employees.add');
@@ -80,7 +108,7 @@ describe('EmployeesPage', () => {
   it('lets the others be chosen and deleted together, but not oneself', async () => {
     const { answer, page, http } = await open('/employees');
     const others = ['3', '4'].map(id => ({ ...ADA, id }));
-    await answer({ items: [ADA, ...others], pagination: { total: 3, offset: 0, limit: 10 } });
+    await answer(listOf([ADA, ...others], 3));
     await vi.waitFor(() => expect(page().querySelectorAll('tbody input')).toHaveLength(3));
     vi.spyOn(TestBed.inject(UiDialogs), 'confirm').mockResolvedValue(true);
 
@@ -97,12 +125,12 @@ describe('EmployeesPage', () => {
       expect(request.request.method).toBe('DELETE');
       request.flush(null);
     }
-    await answer({ items: [ADA], pagination: { total: 1, offset: 0, limit: 10 } });
+    await answer(listOf([ADA], 1));
   });
 
   it('says that nobody was found', async () => {
     const { answer, page } = await open('/employees?find=nobody');
-    await answer({ items: [], pagination: { total: 0, offset: 0, limit: 10 } });
+    await answer(listOf([], 0));
 
     await vi.waitFor(() => expect(page().textContent).toContain('employees.none'));
   });
