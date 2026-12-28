@@ -24,7 +24,14 @@ class ApiDescriptionTest {
     void isInSnakeCaseAndWithoutThePrefixOfTheProxy() {
         assertThat(mvc.get().uri("/v3/api-docs")).hasStatusOk()
             .bodyText()
-            .contains("\"/employees/{id}\"", "\"first_name\"", "\"is_verified\"", "\"picture_url\"")
+            .contains(
+                "\"/employees/{id}\"",
+                "\"first_name\"",
+                "\"is_verified\"",
+                "\"picture_url\"",
+                "\"x-api-id\"",
+                "\"x-audience\""
+            )
             .doesNotContain("\"/api/", "\"firstName\"", "\"isVerified\"", "\"pictureUrl\"");
     }
 }
