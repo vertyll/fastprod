@@ -38,6 +38,12 @@ requires a token for the rest.
   removes the prefix.
 - Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
   (`spring.jackson.property-naming-strategy`), and the constants of an enumeration in `UPPER_SNAKE_CASE`.
+- A field the API does not know is refused with `400` rather than passed over
+  (`spring.jackson.deserialization.fail-on-unknown-properties`), so a misspelled name is found at once.
+- `OperationDescriptions` adds to the OpenAPI description of every endpoint the roles it asks for, taken from
+  `@PreAuthorize`, and the problem document it refuses with. `uid` stands for anyone signed in, and
+  `@SecurityRequirements` without a value asks for nothing. A refusal of the endpoint's own, such as `409`, is an
+  `@ApiResponse` on its method; the ones anyone expects are its `default` response.
 - A role and a language may gain a value without the API being broken, so the description lists the values as
   `examples` after the words "Extensible enum.", not as a closed `enum`: a client has a default for one it does not
   know. `OpenEnumerations` does it, for the types `OpenApiModels` names.

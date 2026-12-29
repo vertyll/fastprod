@@ -24,6 +24,7 @@ import com.vertyll.fastprod.user.dto.UserResponseDto;
 import com.vertyll.fastprod.user.service.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -70,6 +71,7 @@ public class UserController {
     @DeleteMapping("/me/picture")
     @PreAuthorize(SIGNED_IN)
     @Operation(summary = "Remove current user's picture")
+    @ApiResponse(responseCode = "204", description = "No Content")
     public ResponseEntity<Void> removePicture(@AuthenticationPrincipal Jwt token) {
         userService.removeCurrentUserPicture(token);
         return ResponseEntity.noContent().build();

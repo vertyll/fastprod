@@ -38,4 +38,9 @@ class OpenApiModels {
     ModelConverter openEnumerations() {
         return new OpenEnumerations(Set.of(Language.class, RoleType.class));
     }
+
+    @Bean
+    OperationDescriptions operationDescriptions() {
+        return new OperationDescriptions();
+    }
 }

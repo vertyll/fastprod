@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.vertyll.fastprod.sharedinfrastructure.response.ListResponse;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -52,6 +53,8 @@ class TranslationAdminController {
     }
 
     @PutMapping("/{key}/{language}")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The text cannot be changed.")
     TranslationResponse customize(
         @PathVariable String key,
         @PathVariable String language,
@@ -61,6 +64,8 @@ class TranslationAdminController {
     }
 
     @DeleteMapping("/{key}/{language}")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The text cannot be changed.")
     TranslationResponse reset(@PathVariable String key, @PathVariable String language) {
         return service.reset(key, language);
     }

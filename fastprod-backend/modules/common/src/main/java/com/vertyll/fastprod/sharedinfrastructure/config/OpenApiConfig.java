@@ -19,7 +19,7 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 @OpenAPIDefinition(
     info = @Info(
         title = "FastProd API",
-        version = "2.0.0",
+        version = "2.1.0",
         description = "The employees, the roles, the files and the translations of a production company",
         contact = @Contact(name = "Vertyll", url = "https://github.com/vertyll/fastprod"),
         extensions = @Extension(
@@ -32,7 +32,7 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 )
 @SecurityScheme(
     name = "bearerAuth",
-    description = "JWT auth description",
+    description = "An access token of Keycloak; the browser is signed in by its session cookie instead",
     scheme = "bearer",
     type = SecuritySchemeType.HTTP,
     bearerFormat = "JWT",

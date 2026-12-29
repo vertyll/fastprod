@@ -25,6 +25,7 @@ import com.vertyll.fastprod.sharedinfrastructure.paging.CursorPage;
 import com.vertyll.fastprod.sharedinfrastructure.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -40,6 +41,8 @@ public class EmployeeController {
     @PreAuthorize("hasRole('ADMIN')")
     // The address is relative to the request, whose path a proxy in front may have shortened.
     @Operation(summary = "Create new employee")
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "502", description = "Keycloak did not answer.")
     public ResponseEntity<EmployeeResponseDto> createEmployee(@RequestBody @Valid EmployeeCreateDto dto) {
         EmployeeResponseDto employee = employeeService.createEmployee(dto);
         return ResponseEntity.created(URI.create("employees/" + employee.id())).body(employee);
@@ -48,6 +51,8 @@ public class EmployeeController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Update existing employee")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "502", description = "Keycloak did not answer.")
     public ResponseEntity<EmployeeResponseDto> updateEmployee(
         @PathVariable Long id,
         @RequestBody @Valid EmployeeUpdateDto dto
@@ -77,6 +82,8 @@ public class EmployeeController {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Delete employee")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "502", description = "Keycloak did not answer.")
     public ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
         return ResponseEntity.noContent().build();

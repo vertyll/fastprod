@@ -10,6 +10,7 @@ dependencies {
     implementation(libs.poi.ooxml)
 
     compileOnly(libs.lombok)
+    compileOnly(libs.springdoc.openapi.starter.webmvc.ui)
 
     annotationProcessor(libs.lombok)
 

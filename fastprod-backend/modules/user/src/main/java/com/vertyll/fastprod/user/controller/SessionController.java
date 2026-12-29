@@ -11,11 +11,13 @@ import com.vertyll.fastprod.user.dto.SessionResponseDto;
 import com.vertyll.fastprod.user.service.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 /** What the front end asks first: who is signed in, answered to a visitor as well. */
 @RestController
+@SecurityRequirements
 @RequestMapping("/session")
 @RequiredArgsConstructor
 @Tag(name = "Session", description = "The signed-in person")
