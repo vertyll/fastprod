@@ -13,6 +13,7 @@ dependencies {
     api(libs.spring.boot.starter.data.jpa)
 
     compileOnly(libs.lombok)
+    compileOnly(libs.springdoc.openapi.starter.webmvc.ui)
 
     annotationProcessor(libs.lombok)
 

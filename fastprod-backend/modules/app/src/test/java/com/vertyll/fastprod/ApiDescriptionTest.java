@@ -61,6 +61,21 @@ class ApiDescriptionTest {
     }
 
     @Test
+    void describesHeadersLanguagesAndWhatEachEndpointIsFor() {
+        assertThat(mvc.get().uri("/v3/api-docs")).bodyJson().satisfies(description -> {
+            assertThat(description)
+                .extractingPath("$.paths['/employees'].post.responses['201'].headers.Location['$ref']")
+                .isEqualTo("#/components/headers/Location");
+            assertThat(description).extractingPath("$.components.headers.Location.description").isNotNull();
+            assertThat(description).extractingPath("$.components.schemas.KeyTranslation.properties.language.format")
+                .isEqualTo("bcp47");
+            assertThat(description).extractingPath("$.paths[*][*]")
+                .asArray()
+                .allSatisfy(operation -> assertThat(((Map<?, ?>) operation).get("summary")).isNotNull());
+        });
+    }
+
+    @Test
     void aFieldTheApiDoesNotKnowIsRefused() {
         assertThat(
             mvc.put()

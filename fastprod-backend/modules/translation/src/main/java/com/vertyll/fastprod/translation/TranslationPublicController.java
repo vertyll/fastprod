@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -31,6 +32,7 @@ class TranslationPublicController {
 
     /** A browser asks each time whether the texts have changed, so that a changed one is not shown as it was. */
     @GetMapping("/{language}")
+    @Operation(summary = "Get every text in one language")
     @ApiResponse(
         responseCode = "200",
         description = "The texts of the language.",

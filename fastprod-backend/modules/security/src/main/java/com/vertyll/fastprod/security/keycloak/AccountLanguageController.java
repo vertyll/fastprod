@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.fastprod.sharedinfrastructure.enums.Language;
 
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -29,6 +30,7 @@ class AccountLanguageController {
 
     @PutMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Keep the language of the account")
     void keepLanguage(Authentication authentication, @Valid @RequestBody LanguageRequest request) {
         if (!(authentication.getCredentials() instanceof Jwt accessToken)) {
             throw new IllegalStateException("An API request is authorized by an access token");

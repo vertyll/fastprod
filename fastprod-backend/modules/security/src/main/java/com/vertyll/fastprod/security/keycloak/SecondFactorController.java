@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -20,6 +21,7 @@ class SecondFactorController {
     private final KeycloakAccount account;
 
     @GetMapping
+    @Operation(summary = "Get whether the account has a second factor")
     SecondFactorResponse secondFactor(Authentication authentication) {
         if (!(authentication.getCredentials() instanceof Jwt accessToken)) {
             throw new IllegalStateException("An API request is authorized by an access token");

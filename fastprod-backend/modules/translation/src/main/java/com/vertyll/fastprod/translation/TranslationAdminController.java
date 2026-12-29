@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.vertyll.fastprod.sharedinfrastructure.response.ListResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
 
@@ -32,11 +33,13 @@ class TranslationAdminController {
     private final TranslationService service;
 
     @GetMapping
+    @Operation(summary = "Get the translations")
     ListResponse<TranslationResponse> list() {
         return new ListResponse<>(service.findAll());
     }
 
     @GetMapping("/export")
+    @Operation(summary = "Export the translations as a spreadsheet")
     ResponseEntity<byte[]> export() {
         return ResponseEntity.ok()
             .contentType(MediaType.parseMediaType(TranslationSpreadsheet.CONTENT_TYPE))
@@ -48,11 +51,13 @@ class TranslationAdminController {
     }
 
     @PostMapping(path = "/imports", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Import the translations of a spreadsheet")
     TranslationImportResponse importSpreadsheet(@RequestParam("file") MultipartFile file) {
         return service.importSpreadsheet(file);
     }
 
     @PutMapping("/{key}/{language}")
+    @Operation(summary = "Replace the text of a key in one language")
     @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "409", description = "The text cannot be changed.")
     TranslationResponse customize(
@@ -64,6 +69,7 @@ class TranslationAdminController {
     }
 
     @DeleteMapping("/{key}/{language}")
+    @Operation(summary = "Restore the default text of a key in one language")
     @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "409", description = "The text cannot be changed.")
     TranslationResponse reset(@PathVariable String key, @PathVariable String language) {

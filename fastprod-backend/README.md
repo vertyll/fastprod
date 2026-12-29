@@ -44,6 +44,8 @@ requires a token for the rest.
   `@PreAuthorize`, and the problem document it refuses with. `uid` stands for anyone signed in, and
   `@SecurityRequirements` without a value asks for nothing. A refusal of the endpoint's own, such as `409`, is an
   `@ApiResponse` on its method; the ones anyone expects are its `default` response.
+- The `Location` of what was created is named in the `headers` of its `@ApiResponse`, which points to the header
+  `OperationDescriptions` describes. A field or a parameter called `language` is given the format `bcp47`.
 - A role and a language may gain a value without the API being broken, so the description lists the values as
   `examples` after the words "Extensible enum.", not as a closed `enum`: a client has a default for one it does not
   know. `OpenEnumerations` does it, for the types `OpenApiModels` names.
