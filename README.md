@@ -80,6 +80,7 @@ Production management application.
 
 - Docker for development environment.
 - PMD for static code analysis.
+- Spectral for linting the OpenAPI description.
 - SpotBugs for static code analysis.
 - JSpecify for null-safety annotations.
 - NullAway for null-safety checks.
@@ -95,7 +96,20 @@ Production management application.
 
 ## Preview Screenshots
 
-![Project View](https://raw.githubusercontent.com/vertyll/fastprod/refs/heads/main/screenshots/register.png)
-![Project View](https://raw.githubusercontent.com/vertyll/fastprod/refs/heads/main/screenshots/profile.png)
-![Project View](https://raw.githubusercontent.com/vertyll/fastprod/refs/heads/main/screenshots/employees-list.png)
-![Project View](https://raw.githubusercontent.com/vertyll/fastprod/refs/heads/main/screenshots/employees-form.png)
+### Web view
+
+<img src="screenshots/web/dashboard.png" alt="The dashboard" width="800">
+
+<img src="screenshots/web/employees.png" alt="The list of employees" width="800">
+
+<img src="screenshots/web/employee-form.png" alt="The form of an employee" width="800">
+
+<img src="screenshots/web/profile.png" alt="The profile, with the security settings" width="800">
+
+<img src="screenshots/web/translations.png" alt="The translations" width="800">
+
+### Mobile view
+
+| Dashboard                                                                           | Employees                                                                           | Employee form                                                                               | Profile                                                                         |
+|-------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| <img src="screenshots/mobile/dashboard.png" alt="Dashboard on a phone" width="170"> | <img src="screenshots/mobile/employees.png" alt="Employees on a phone" width="170"> | <img src="screenshots/mobile/employee-form.png" alt="Employee form on a phone" width="170"> | <img src="screenshots/mobile/profile.png" alt="Profile on a phone" width="170"> |

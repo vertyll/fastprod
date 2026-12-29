@@ -1,6 +1,8 @@
 @if (me(); as me) {
   <ui-page-header [heading]="'profile.title' | translate">
-    <a uiButton uiPageActions routerLink="/profile/edit">{{ 'profile.edit' | translate }}</a>
+    <a uiButton uiPageActions routerLink="/profile/edit"
+      ><ng-icon name="heroPencilSquare" size="18" />{{ 'profile.edit' | translate }}</a
+    >
   </ui-page-header>
   <div class="person">
     <div class="picture">

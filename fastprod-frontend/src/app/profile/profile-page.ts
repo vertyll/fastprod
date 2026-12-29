@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { heroPencilSquare } from '@ng-icons/heroicons/outline';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UiAvatarPicker } from '@vertyll/ui/avatar';
 import { UiButton } from '@vertyll/ui/button';
@@ -24,6 +26,7 @@ import { CropPicture } from './crop-picture';
 @Component({
   selector: 'app-profile-page',
   imports: [
+    NgIcon,
     Roles,
     RouterLink,
     TranslatePipe,
@@ -35,6 +38,7 @@ import { CropPicture } from './crop-picture';
     UiTable,
     Verified,
   ],
+  viewProviders: [provideIcons({ heroPencilSquare })],
   templateUrl: './profile-page.html',
   styleUrls: ['./profile-page.css', '../shared/narrow-page.css', '../shared/details-table.css'],
 })
