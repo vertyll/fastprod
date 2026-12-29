@@ -59,8 +59,6 @@ postgresql = { module = "org.postgresql:postgresql" }
 
 flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql" }
 
-commons-lang3 = { module = "org.apache.commons:commons-lang3" }
-
 mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
 mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
 

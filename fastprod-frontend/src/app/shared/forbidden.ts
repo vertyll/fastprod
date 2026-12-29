@@ -9,7 +9,7 @@ import { UiEmptyState } from '@vertyll/ui/empty-state';
   selector: 'app-forbidden',
   imports: [RouterLink, TranslatePipe, UiButton, UiEmptyState],
   template: `
-    <ui-empty-state [heading]="'errors.page.forbidden' | translate">
+    <ui-empty-state [level]="1" [heading]="'errors.page.forbidden' | translate">
       <p>{{ 'errors.page.forbiddenHint' | translate }}</p>
       <a uiButton routerLink="/">{{ 'errors.page.home' | translate }}</a>
     </ui-empty-state>

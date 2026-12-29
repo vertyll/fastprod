@@ -15,8 +15,8 @@ import com.google.common.base.Splitter;
 
 /**
  * The part of a list a client asks for, once its limits are checked: from where, none for the start, how many entries
- * to
- * give, and the fields to sort by, separated by commas, each with {@code -} before it to go from the last to the first.
+ * to give, and the fields to sort by, separated by commas, each with {@code -} before it to go from the last to the
+ * first.
  */
 public record PageQuery(@Nullable PageCursor cursor, @Nullable Integer limit, @Nullable String sort) {
 
