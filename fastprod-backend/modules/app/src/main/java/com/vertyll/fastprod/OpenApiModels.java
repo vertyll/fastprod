@@ -23,20 +23,27 @@ class OpenApiModels {
 
     /** A cursor is written as an address and read from a text. */
     OpenApiModels() {
-        SpringDocUtils.getConfig().replaceWithClass(PageCursor.class, String.class);
+        SpringDocUtils.getConfig()
+            .replaceWithClass(PageCursor.class, String.class)
+            .addSimpleTypesForParameterObject(PageCursor.class);
     }
 
     @Bean
     ModelResolver modelResolver() {
         return new ModelResolver(
             JsonMapper.builder().propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE).build()
-        );
+        ).openapi31(true);
     }
 
     /** The values of these may grow without the API being broken; a client has a default for one it does not know. */
     @Bean
     ModelConverter openEnumerations() {
         return new OpenEnumerations(Set.of(Language.class, RoleType.class));
+    }
+
+    @Bean
+    ModelConverter identifiersAsStrings() {
+        return new IdentifiersAsStrings();
     }
 
     @Bean

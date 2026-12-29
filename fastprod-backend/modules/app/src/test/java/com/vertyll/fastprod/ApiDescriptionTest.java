@@ -1,8 +1,14 @@
 package com.vertyll.fastprod;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -12,20 +18,36 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
-/** The API's description names paths, parameters and fields as the API itself does. */
+/** The API's description names paths, parameters and fields as the API itself does, and is written out to be linted. */
 @SpringBootTest(properties = "springdoc.api-docs.enabled=true")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(TestcontainersConfiguration.class)
 class ApiDescriptionTest {
 
+    private static final Path DIRECTORY = Path.of("build", "openapi");
+
+    private static final Path DESCRIPTION = DIRECTORY.resolve("openapi.json");
+
     @Autowired
     MockMvcTester mvc;
+
+    @Test
+    void isWrittenOutForTheLinter() throws IOException {
+        MvcTestResult description = mvc.get().uri("/v3/api-docs").exchange();
+        assertThat(description).hasStatusOk();
+
+        Files.createDirectories(DIRECTORY);
+        Files.writeString(DESCRIPTION, description.getResponse().getContentAsString(StandardCharsets.UTF_8));
+
+        assertThat(DESCRIPTION).isNotEmptyFile();
+    }
 
     @Test
     void saysWhatAnEndpointAsksForAndHowItRefuses() {
@@ -85,6 +107,24 @@ class ApiDescriptionTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"text\": \"Keep\", \"tekst\": \"Keep\"}")
         ).hasStatus(HttpStatus.BAD_REQUEST).bodyJson().extractingPath("$.code").isEqualTo("validation.invalid");
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "{}",
+            "{\"text\": null}"
+        }
+    )
+    void aRequiredFieldLeftOutOrNullIsNamed(String body) {
+        assertThat(
+            mvc.put()
+                .uri("/admin/translations/common.save/en")
+                .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+        ).hasStatus(HttpStatus.BAD_REQUEST).bodyText().contains("\"text\"", "validation.translation.required");
     }
 
     @Test

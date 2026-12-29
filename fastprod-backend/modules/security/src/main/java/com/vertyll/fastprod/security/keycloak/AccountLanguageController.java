@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.vertyll.fastprod.sharedinfrastructure.enums.Language;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -22,6 +23,7 @@ import lombok.RequiredArgsConstructor;
  * person in, so they open in FastProd's language however the person reaches them.
  */
 @RestController
+@Tag(name = "Account language", description = "The language of the pages of the sign-in")
 @RequestMapping("/users/me/language")
 @RequiredArgsConstructor
 class AccountLanguageController {

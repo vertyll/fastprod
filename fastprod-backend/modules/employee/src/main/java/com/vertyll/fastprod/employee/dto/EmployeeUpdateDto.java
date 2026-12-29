@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 
+import com.vertyll.fastprod.sharedinfrastructure.text.Texts;
+
 public record EmployeeUpdateDto(
     @NotBlank(message = "validation.firstName.required") String firstName,
     @NotBlank(message = "validation.lastName.required") String lastName,
@@ -15,4 +17,10 @@ public record EmployeeUpdateDto(
     @Nullable @Size(min = 8, message = "validation.password.minLength") String password,
     @Nullable Set<String> roleNames
 ) {
+
+    public EmployeeUpdateDto {
+        firstName = Texts.stripped(firstName);
+        lastName = Texts.stripped(lastName);
+        email = Texts.stripped(email);
+    }
 }

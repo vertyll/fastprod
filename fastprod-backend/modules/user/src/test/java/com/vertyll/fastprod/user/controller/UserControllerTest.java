@@ -101,7 +101,7 @@ class UserControllerTest {
         mockMvc
             .perform(
                 put("/users/me/profile").contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"first_name\":\"Janusz\",\"last_name\":\"Nowak\"}")
+                    .content("{\"first_name\":\" Janusz\",\"last_name\":\"Nowak \"}")
             )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.first_name").value("Janusz"));

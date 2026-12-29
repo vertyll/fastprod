@@ -61,6 +61,15 @@ requires a token for the rest.
   `CursorSeal` encrypts the cursor with `CURSOR_KEY` and binds it to the path, the filters and the order: with others it
   answers `400`.
 
+### The linter of the description
+
+`ApiDescriptionTest` writes the description to `modules/app/build/openapi/openapi.json`, and CI lints it with Spectral
+by the rules in `config/spectral/ruleset.yaml`, most of which follow the Zalando guidelines. By hand, after the tests:
+
+```bash
+npx --yes @stoplight/spectral-cli@6.17.1 lint modules/app/build/openapi/openapi.json --ruleset config/spectral/ruleset.yaml --fail-severity warn
+```
+
 ## Database
 
 PostgreSQL, migrated by Flyway (`modules/app/src/main/resources/db/migration`); Hibernate only validates the schema.

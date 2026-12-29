@@ -12,6 +12,8 @@ import com.vertyll.fastprod.sharedinfrastructure.paging.PageCursor;
 import com.vertyll.fastprod.sharedinfrastructure.paging.PageQuery;
 import com.vertyll.fastprod.sharedinfrastructure.paging.PageRequest;
 
+import io.swagger.v3.oas.annotations.Parameter;
+
 public record EmployeeFilterDto(
     @Nullable PageCursor cursor,
     @Nullable @Min(value = 1, message = "validation.page.limitMin") @Max(
@@ -19,10 +21,10 @@ public record EmployeeFilterDto(
         message = "validation.page.limitMax"
     ) Integer limit,
     @Nullable String sort,
-    @BindParam("first_name") @Nullable String firstName,
-    @BindParam("last_name") @Nullable String lastName,
+    @BindParam("first_name") @Parameter(name = "first_name") @Nullable String firstName,
+    @BindParam("last_name") @Parameter(name = "last_name") @Nullable String lastName,
     @Nullable String email,
-    @BindParam("is_verified") @Nullable Boolean isVerified,
+    @BindParam("is_verified") @Parameter(name = "is_verified") @Nullable Boolean isVerified,
     @Nullable String roles,
     @Nullable String q
 ) {

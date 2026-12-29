@@ -8,12 +8,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 /**
  * Whether the caller set up a second factor, and the credential the account menu's turn-off button names to Keycloak.
  */
 @RestController
+@Tag(name = "Second factor", description = "The second factor of the signed-in person")
 @RequestMapping("/users/me/second-factor")
 @RequiredArgsConstructor
 class SecondFactorController {
@@ -31,14 +33,18 @@ class SecondFactorController {
             .orElseGet(SecondFactorResponse::disabled);
     }
 
-    record SecondFactorResponse(boolean enabled, @Nullable String credentialId) {
+    record SecondFactorResponse(boolean enabled, @Nullable Credential credential) {
 
         static SecondFactorResponse enabled(String credentialId) {
-            return new SecondFactorResponse(true, credentialId);
+            return new SecondFactorResponse(true, new Credential(credentialId));
         }
 
         static SecondFactorResponse disabled() {
             return new SecondFactorResponse(false, null);
         }
+    }
+
+    /** The credential that Keycloak's {@code delete_credential} action removes. */
+    record Credential(String id) {
     }
 }

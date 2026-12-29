@@ -4,6 +4,7 @@ import java.net.URI;
 
 import jakarta.validation.Valid;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -82,7 +83,7 @@ public class EmployeeController {
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     @Operation(summary = "Get all employees with pagination and filters")
     public ResponseEntity<PageResponse<EmployeeResponseDto>> getAllEmployees(
-        @Valid @ModelAttribute EmployeeFilterDto filterDto
+        @Valid @ParameterObject @ModelAttribute EmployeeFilterDto filterDto
     ) {
         CursorPage<EmployeeResponseDto> employees = employeeService.getAllEmployees(filterDto);
         return ResponseEntity.ok(PageResponse.from(employees));

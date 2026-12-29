@@ -22,9 +22,11 @@ import com.vertyll.fastprod.sharedinfrastructure.response.ListResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@Tag(name = "Translation administration", description = "Changing the texts of the interface")
 @RequestMapping("/admin/translations")
 @PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
@@ -65,7 +67,7 @@ class TranslationAdminController {
         @PathVariable String language,
         @Valid @RequestBody TranslationRequest request
     ) {
-        return service.customize(key, language, request.text());
+        return service.customize(key, language, request.text().strip());
     }
 
     @DeleteMapping("/{key}/{language}")
