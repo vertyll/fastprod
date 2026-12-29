@@ -38,6 +38,9 @@ requires a token for the rest.
   removes the prefix.
 - Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
   (`spring.jackson.property-naming-strategy`), and the constants of an enumeration in `UPPER_SNAKE_CASE`.
+- A role and a language may gain a value without the API being broken, so the description lists the values as
+  `examples` after the words "Extensible enum.", not as a closed `enum`: a client has a default for one it does not
+  know. `OpenEnumerations` does it, for the types `OpenApiModels` names.
 - An identifier is a string in JSON, which `Identifier` in `common` makes of the number in the code; a path whose
   identifier is no number answers `404`.
 - What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.

@@ -54,4 +54,10 @@
     <Match>
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
     </Match>
+
+    <!-- FindSecBugs: the flow id is a header the caller sets; the filter checks its form before it is used -->
+    <Match>
+        <Class name="com.vertyll.fastprod.sharedinfrastructure.config.FlowIdFilter"/>
+        <Bug pattern="SERVLET_HEADER"/>
+    </Match>
 </FindBugsFilter>

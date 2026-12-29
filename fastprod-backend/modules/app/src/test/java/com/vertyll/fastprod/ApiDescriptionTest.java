@@ -30,7 +30,8 @@ class ApiDescriptionTest {
                 "\"is_verified\"",
                 "\"picture_url\"",
                 "\"x-api-id\"",
-                "\"x-audience\""
+                "\"x-audience\"",
+                "Extensible enum."
             )
             .doesNotContain("\"/api/", "\"firstName\"", "\"isVerified\"", "\"pictureUrl\"");
     }
