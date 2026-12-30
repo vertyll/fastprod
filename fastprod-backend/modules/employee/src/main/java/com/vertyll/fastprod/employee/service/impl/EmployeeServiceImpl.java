@@ -76,7 +76,7 @@ class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public CursorPage<EmployeeResponseDto> getAllEmployees(EmployeeFilterDto filterDto) {
+    public CursorPage<EmployeeResponseDto> getAllEmployees(EmployeeFilterDto filterDto, boolean counted) {
         UserAccounts.AccountSearch search = new UserAccounts.AccountSearch(
             filterDto.firstName(),
             filterDto.lastName(),
@@ -85,7 +85,7 @@ class EmployeeServiceImpl implements EmployeeService {
             roleNames(filterDto.roles()),
             filterDto.q()
         );
-        return accounts.findActive(search, filterDto.toPageRequest()).map(employeeMapper::toResponseDto);
+        return accounts.findActive(search, filterDto.toPageRequest(counted)).map(employeeMapper::toResponseDto);
     }
 
     @Override

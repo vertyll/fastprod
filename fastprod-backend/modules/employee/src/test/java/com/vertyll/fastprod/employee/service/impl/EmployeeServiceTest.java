@@ -193,11 +193,13 @@ class EmployeeServiceTest {
 
     @Test
     void getAllEmployees_ShouldSearchWithTheFilterAndItsRoleNames() {
-        CursorPage<Account> page = new CursorPage<>(List.of(ACTIVE), 1, PageCursor.FIRST, null, null);
+        CursorPage<Account> page = new CursorPage<>(List.of(ACTIVE), 1L, PageCursor.FIRST, null, null);
         when(accounts.findActive(any(), any(PageRequest.class))).thenReturn(page);
 
-        CursorPage<EmployeeResponseDto> result = employeeService
-            .getAllEmployees(new EmployeeFilterDto(null, 10, null, null, null, null, true, "admin, employee ,", "jo"));
+        CursorPage<EmployeeResponseDto> result = employeeService.getAllEmployees(
+            new EmployeeFilterDto(null, 10, null, null, null, null, true, "admin, employee ,", "jo"),
+            true
+        );
 
         verify(accounts).findActive(search.capture(), any(PageRequest.class));
         assertEquals(Set.of("admin", "employee"), search.getValue().roleNames());

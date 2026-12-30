@@ -31,15 +31,18 @@ public record PageQuery(@Nullable PageCursor cursor, @Nullable Integer limit, @N
      * The page to read. The order always ends in the id, so entries that are otherwise equal keep their
      * place from page to page.
      *
+     * @param counted
+     *     whether the client asks how many entries the whole list has
      * @param sortable
      *     the fields a client may sort by, by their names in the code
      * @throws ApiException
      *     {@code validation.invalid} when it asks for another
      */
-    public PageRequest toPageRequest(Set<String> sortable) {
+    public PageRequest toPageRequest(boolean counted, Set<String> sortable) {
         return new PageRequest(
             cursor == null ? PageCursor.FIRST : cursor,
             limit == null ? USUAL_LIMIT : limit,
+            counted,
             Sort.by(orders(sortable))
         );
     }

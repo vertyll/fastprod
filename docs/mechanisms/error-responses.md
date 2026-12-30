@@ -5,13 +5,14 @@ What the back-end answers when it refuses a call, and how the front-end turns th
 The back-end never sends a sentence a person reads. Every refusal is an RFC 9457 problem document
 (`application/problem+json`):
 
-| Field    | Holds                                                                   |
-|----------|-------------------------------------------------------------------------|
-| `status` | the HTTP status                                                         |
-| `detail` | a key of the translation catalog, e.g. `errors.common.validationFailed` |
-| `code`   | the same key                                                            |
-| `args`   | the ICU arguments for that key                                          |
-| `errors` | in a validation error, the message keys of each invalid field           |
+| Field    | Holds                                                                                                                              |
+|----------|------------------------------------------------------------------------------------------------------------------------------------|
+| `type`   | the address of what the kind of problem means, in [Problems](../problems.md); `about:blank`, or none, where the status says it all |
+| `title`  | the name of that kind, or of the status                                                                                            |
+| `status` | the HTTP status                                                                                                                    |
+| `code`   | a key of the translation catalog, e.g. `errors.common.validationFailed`                                                            |
+| `args`   | the ICU arguments for that key                                                                                                     |
+| `errors` | in a validation error, the message keys of each invalid field                                                                      |
 
 A refusal of the security filter chain, which no controller sees, is the same document: `401` with
 `errors.auth.authenticationRequired` and `403` with `errors.auth.forbidden`.

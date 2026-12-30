@@ -105,7 +105,10 @@ class SignInTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.user.email").value("jan@example.com"))
             .andExpect(jsonPath("$.user.roles[0]").value("MANAGER"));
-        mvc.perform(get("/employees?limit=2&sort=-last_name&first_name=nobody").cookie(person.cookies()))
+        mvc.perform(
+            get("/employees?limit=2&sort=-last_name&first_name=nobody").header("Prefer", "return=total-count")
+                .cookie(person.cookies())
+        )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items").isEmpty())
             .andExpect(jsonPath("$.total").value(0))

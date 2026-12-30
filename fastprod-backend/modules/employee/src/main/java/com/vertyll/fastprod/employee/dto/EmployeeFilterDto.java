@@ -43,7 +43,7 @@ public record EmployeeFilterDto(
         return (value != null && !value.isBlank()) ? value.trim() : null;
     }
 
-    public PageRequest toPageRequest() {
-        return new PageQuery(cursor, limit, sort).toPageRequest(SORTABLE);
+    public PageRequest toPageRequest(boolean counted) {
+        return new PageQuery(cursor, limit, sort).toPageRequest(counted, SORTABLE);
     }
 }

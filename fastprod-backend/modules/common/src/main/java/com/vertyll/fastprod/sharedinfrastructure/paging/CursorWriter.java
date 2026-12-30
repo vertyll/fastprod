@@ -16,18 +16,16 @@ import tools.jackson.databind.ValueSerializer;
 class CursorWriter extends ValueSerializer<PageCursor> {
 
     private final CursorSeal seal;
-    private final PagingProperties properties;
+    private final RequestAddress address;
     private final HttpServletRequest request;
 
     @Override
     public void serialize(PageCursor cursor, JsonGenerator generator, SerializationContext context) {
-        UriComponentsBuilder address = UriComponentsBuilder.fromUriString(properties.publicUrl())
-            .path(request.getRequestURI())
-            .query(request.getQueryString())
-            .replaceQueryParam(CursorSeal.CURSOR);
+        UriComponentsBuilder page =
+                address.withoutQuery().query(request.getQueryString()).replaceQueryParam(CursorSeal.CURSOR);
         if (!cursor.equals(PageCursor.FIRST)) {
-            address.queryParam(CursorSeal.CURSOR, seal.seal(cursor, request));
+            page.queryParam(CursorSeal.CURSOR, seal.seal(cursor, request));
         }
-        generator.writeString(address.build().toUriString());
+        generator.writeString(page.build().toUriString());
     }
 }

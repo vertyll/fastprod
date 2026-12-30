@@ -24,6 +24,7 @@ Every document in this repository, the module it belongs to, and what it covers.
 | Document                                              | Module | Kind      | Covers                                                                                        |
 |-------------------------------------------------------|--------|-----------|-----------------------------------------------------------------------------------------------|
 | [Error responses](docs/mechanisms/error-responses.md) | —      | mechanism | What the back-end answers when it refuses a call, and how the front-end turns that into text. |
+| [Problems](docs/problems.md)                          | —      | reference | Every kind of problem the API answers with, whose address is the `type` of its document.      |
 | [CSRF](docs/mechanisms/csrf.md)                       | —      | mechanism | Why a forged request from another site cannot act with the user's session cookie.             |
 
 ## Applications

@@ -3,6 +3,7 @@ package com.vertyll.fastprod.sharedinfrastructure.paging;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.LongSupplier;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.KeysetScrollPosition;
@@ -12,7 +13,7 @@ import org.springframework.data.domain.Window;
  * A page of a list.
  *
  * @param total
- *     how many entries the whole list has
+ *     how many entries the whole list has, or {@code null} when the request does not ask for it
  * @param self
  *     where this page starts
  * @param prev
@@ -22,7 +23,7 @@ import org.springframework.data.domain.Window;
  */
 public record CursorPage<T>(
     List<T> items,
-    long total,
+    @Nullable Long total,
     PageCursor self,
     @Nullable PageCursor prev,
     @Nullable PageCursor next
@@ -38,15 +39,22 @@ public record CursorPage<T>(
         Window<T> read(KeysetScrollPosition from, int limit);
     }
 
-    /** Reads a page of a list that has {@code total} entries. */
-    public static <T> CursorPage<T> read(PageRequest request, long total, Reader<T> reader) {
+    /** Reads a page of a list whose entries {@code count} counts, which it does only when it has to. */
+    public static <T> CursorPage<T> read(PageRequest request, LongSupplier count, Reader<T> reader) {
         PageCursor from = request.from();
         if (from.equals(PageCursor.LAST)) {
             // As many as remain after the pages before it, so that the number of pages is right.
-            int remainder = Math.toIntExact(total % request.limit());
+            long all = count.getAsLong();
+            int remainder = Math.toIntExact(all % request.limit());
             Window<T> read = reader.read(from.position(), remainder == 0 ? request.limit() : remainder);
-            return new CursorPage<>(read.getContent(), total, from, previous(read), null);
+            return new CursorPage<>(read.getContent(), request.counted() ? all : null, from, previous(read), null);
         }
+        Long total = request.counted() ? count.getAsLong() : null;
+        return read(request, total, reader);
+    }
+
+    private static <T> CursorPage<T> read(PageRequest request, @Nullable Long total, Reader<T> reader) {
+        PageCursor from = request.from();
         Window<T> read = reader.read(from.position(), request.limit());
         if (from.backward()) {
             // Fewer than fit are left before the entry, so the page is filled from the start of the list.
@@ -67,7 +75,7 @@ public record CursorPage<T>(
     }
 
     private static PageRequest first(PageRequest request) {
-        return new PageRequest(PageCursor.FIRST, request.limit(), request.sort());
+        return new PageRequest(PageCursor.FIRST, request.limit(), request.counted(), request.sort());
     }
 
     private static @Nullable PageCursor previous(Window<?> read) {

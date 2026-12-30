@@ -25,8 +25,8 @@ class EmployeeFilterDtoTest {
         EmployeeFilterDto filter =
                 new EmployeeFilterDto(PageCursor.LAST, 10, "-email", null, null, null, null, null, null);
 
-        assertEquals(PageCursor.LAST, filter.toPageRequest().from());
-        assertEquals(10, filter.toPageRequest().limit());
-        assertEquals(Sort.Direction.DESC, filter.toPageRequest().sort().iterator().next().getDirection());
+        assertEquals(PageCursor.LAST, filter.toPageRequest(true).from());
+        assertEquals(10, filter.toPageRequest(true).limit());
+        assertEquals(Sort.Direction.DESC, filter.toPageRequest(true).sort().iterator().next().getDirection());
     }
 }

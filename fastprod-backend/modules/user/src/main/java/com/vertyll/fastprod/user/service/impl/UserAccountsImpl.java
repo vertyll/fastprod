@@ -73,7 +73,7 @@ class UserAccountsImpl implements UserAccounts {
         Specification<User> searched = specification(search);
         return CursorPage.<User>read(
             page,
-            userRepository.count(searched),
+            () -> userRepository.count(searched),
             (from, limit) -> userRepository
                 .findBy(searched, query -> query.sortBy(page.sort()).limit(limit).scroll(from))
         ).map(this::toAccount);

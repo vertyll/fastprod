@@ -16,7 +16,7 @@ class PageQueryTest {
 
     @Test
     void aQueryWithNothingSetReadsTheFirstEntriesById() {
-        PageRequest page = new PageQuery(null, null, null).toPageRequest(SORTABLE);
+        PageRequest page = new PageQuery(null, null, null).toPageRequest(false, SORTABLE);
 
         assertThat(page.from()).isEqualTo(PageCursor.FIRST);
         assertThat(page.limit()).isEqualTo(10);
@@ -25,7 +25,7 @@ class PageQueryTest {
 
     @Test
     void theOrderFollowsTheFieldsAndEndsInTheId() {
-        PageRequest page = new PageQuery(null, 5, "-last_name, email").toPageRequest(SORTABLE);
+        PageRequest page = new PageQuery(null, 5, "-last_name, email").toPageRequest(false, SORTABLE);
 
         assertThat(page.sort())
             .isEqualTo(Sort.by(Sort.Order.desc("lastName"), Sort.Order.asc("email"), Sort.Order.asc("id")));
@@ -35,7 +35,7 @@ class PageQueryTest {
     void aFieldOneMayNotSortByIsRefused() {
         PageQuery query = new PageQuery(null, 5, "password");
 
-        assertThatExceptionOfType(ApiException.class).isThrownBy(() -> query.toPageRequest(SORTABLE))
+        assertThatExceptionOfType(ApiException.class).isThrownBy(() -> query.toPageRequest(false, SORTABLE))
             .withMessage("validation.invalid");
     }
 }

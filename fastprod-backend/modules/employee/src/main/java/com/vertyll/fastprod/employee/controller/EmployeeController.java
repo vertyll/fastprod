@@ -1,9 +1,8 @@
 package com.vertyll.fastprod.employee.controller;
 
-import java.net.URI;
-
 import jakarta.validation.Valid;
 
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -24,6 +24,8 @@ import com.vertyll.fastprod.employee.dto.EmployeeResponseDto;
 import com.vertyll.fastprod.employee.dto.EmployeeUpdateDto;
 import com.vertyll.fastprod.employee.service.EmployeeService;
 import com.vertyll.fastprod.sharedinfrastructure.paging.CursorPage;
+import com.vertyll.fastprod.sharedinfrastructure.paging.RequestAddress;
+import com.vertyll.fastprod.sharedinfrastructure.paging.TotalCount;
 import com.vertyll.fastprod.sharedinfrastructure.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -39,10 +41,10 @@ import lombok.RequiredArgsConstructor;
 public class EmployeeController {
 
     private final EmployeeService employeeService;
+    private final RequestAddress address;
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    // The address is relative to the request, whose path a proxy in front may have shortened.
     @Operation(summary = "Create new employee")
     @ApiResponse(
         responseCode = "201",
@@ -55,7 +57,7 @@ public class EmployeeController {
     @ApiResponse(responseCode = "502", description = "Keycloak did not answer.")
     public ResponseEntity<EmployeeResponseDto> createEmployee(@RequestBody @Valid EmployeeCreateDto dto) {
         EmployeeResponseDto employee = employeeService.createEmployee(dto);
-        return ResponseEntity.created(URI.create("employees/" + employee.id())).body(employee);
+        return ResponseEntity.created(address.of(employee.id())).body(employee);
     }
 
     @PutMapping("/{id}")
@@ -83,9 +85,11 @@ public class EmployeeController {
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     @Operation(summary = "Get all employees with pagination and filters")
     public ResponseEntity<PageResponse<EmployeeResponseDto>> getAllEmployees(
-        @Valid @ParameterObject @ModelAttribute EmployeeFilterDto filterDto
+        @Valid @ParameterObject @ModelAttribute EmployeeFilterDto filterDto,
+        @RequestHeader(name = TotalCount.PREFER, required = false) @Nullable String prefer
     ) {
-        CursorPage<EmployeeResponseDto> employees = employeeService.getAllEmployees(filterDto);
+        CursorPage<EmployeeResponseDto> employees =
+                employeeService.getAllEmployees(filterDto, TotalCount.isAskedForBy(prefer));
         return ResponseEntity.ok(PageResponse.from(employees));
     }
 

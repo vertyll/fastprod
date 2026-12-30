@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -36,12 +37,12 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void handleApiException_ShouldReturnCorrectResponse() {
-        ApiException ex = new ApiException("test message", HttpStatus.BAD_REQUEST);
+        ApiException ex = new ApiException("errors.user.notFound", HttpStatus.BAD_REQUEST);
 
         ProblemDetail problem = handler.handleApiException(ex);
 
         assertEquals(HttpStatus.BAD_REQUEST.value(), problem.getStatus());
-        assertEquals("test message", problem.getDetail());
+        assertEquals("errors.user.notFound", codeOf(problem));
     }
 
     @Test
@@ -56,7 +57,7 @@ class GlobalExceptionHandlerTest {
         ProblemDetail problem = handler.handleValidationException(ex);
 
         assertEquals(HttpStatus.BAD_REQUEST.value(), problem.getStatus());
-        assertEquals("errors.common.validationFailed", problem.getDetail());
+        assertEquals("errors.common.validationFailed", codeOf(problem));
 
         Map<?, ?> errors = errorsOf(problem);
         assertEquals(1, errors.size());
@@ -90,7 +91,7 @@ class GlobalExceptionHandlerTest {
         ProblemDetail problem = handler.handleBadCredentialsException(new BadCredentialsException("bad credentials"));
 
         assertEquals(HttpStatus.UNAUTHORIZED.value(), problem.getStatus());
-        assertEquals("errors.auth.invalidCredentials", problem.getDetail());
+        assertEquals("errors.auth.invalidCredentials", codeOf(problem));
     }
 
     @Test
@@ -98,7 +99,7 @@ class GlobalExceptionHandlerTest {
         ProblemDetail problem = handler.handleDisabledException(new DisabledException("disabled"));
 
         assertEquals(HttpStatus.FORBIDDEN.value(), problem.getStatus());
-        assertEquals("errors.auth.accountDisabled", problem.getDetail());
+        assertEquals("errors.auth.accountDisabled", codeOf(problem));
     }
 
     @Test
@@ -106,7 +107,7 @@ class GlobalExceptionHandlerTest {
         ProblemDetail problem = handler.handleLockedException(new LockedException("locked"));
 
         assertEquals(HttpStatus.FORBIDDEN.value(), problem.getStatus());
-        assertEquals("errors.auth.accountLocked", problem.getDetail());
+        assertEquals("errors.auth.accountLocked", codeOf(problem));
     }
 
     @Test
@@ -114,7 +115,7 @@ class GlobalExceptionHandlerTest {
         ProblemDetail problem = handler.handleException(new RuntimeException("unexpected error"));
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), problem.getStatus());
-        assertEquals("errors.common.unexpected", problem.getDetail());
+        assertEquals("errors.common.unexpected", codeOf(problem));
     }
 
     @Test
@@ -132,5 +133,9 @@ class GlobalExceptionHandlerTest {
             Map.class,
             requireNonNull(problem.getProperties()).get(GlobalExceptionHandler.ERRORS_PROPERTY)
         );
+    }
+
+    private static @Nullable Object codeOf(ProblemDetail problem) {
+        return requireNonNull(problem.getProperties()).get("code");
     }
 }

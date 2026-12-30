@@ -3,6 +3,8 @@ package com.vertyll.fastprod.sharedinfrastructure.paging;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.LongSupplier;
 import java.util.stream.LongStream;
 
 import org.jspecify.annotations.Nullable;
@@ -97,7 +99,25 @@ class CursorPageTest {
         if (from == null) {
             throw new AssertionError("There is no such page");
         }
-        return CursorPage.read(new PageRequest(from, LIMIT, Sort.by("id")), list.size(), this::read);
+        return CursorPage.read(new PageRequest(from, LIMIT, true, Sort.by("id")), list::size, this::read);
+    }
+
+    @Test
+    void theEntriesAreCountedOnlyForWhoAsksOrToFindTheLastPage() {
+        AtomicInteger counts = new AtomicInteger();
+        LongSupplier count = () -> {
+            counts.incrementAndGet();
+            return list.size();
+        };
+        PageRequest first = new PageRequest(PageCursor.FIRST, LIMIT, false, Sort.by("id"));
+        PageRequest last = new PageRequest(PageCursor.LAST, LIMIT, false, Sort.by("id"));
+
+        assertThat(CursorPage.read(first, count, this::read).total()).isNull();
+        assertThat(counts).hasValue(0);
+        CursorPage<Long> end = CursorPage.read(last, count, this::read);
+        assertThat(counts).hasValue(1);
+        assertThat(end.items()).containsExactly(7L, 8L);
+        assertThat(end.total()).isNull();
     }
 
     /** Reads as Spring Data does. */

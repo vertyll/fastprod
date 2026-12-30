@@ -17,7 +17,7 @@ public interface EmployeeService {
 
     EmployeeResponseDto getEmployeeById(Long id);
 
-    CursorPage<EmployeeResponseDto> getAllEmployees(EmployeeFilterDto filterDto);
+    CursorPage<EmployeeResponseDto> getAllEmployees(EmployeeFilterDto filterDto, boolean counted);
 
     @Transactional
     void deleteEmployee(Long id);

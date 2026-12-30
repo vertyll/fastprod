@@ -42,7 +42,7 @@ import { Session } from '../core/session/session';
 import { latest } from '../shared/latest';
 import { cursorQuery, formatSort, sortQuery } from '../shared/list-query';
 import { LoadFailure } from '../shared/load-failure';
-import { PageOf } from '../shared/page-of';
+import { CountedPageOf, WITH_TOTAL } from '../shared/page-of';
 import { Paginator } from '../shared/paginator';
 import { Roles } from '../shared/roles';
 import { RowsSkeleton } from '../shared/rows-skeleton';
@@ -117,11 +117,12 @@ export class EmployeesPage {
     { value: 'unverified', label: this.translate.instant('common.notVerified') as string },
   ]);
 
-  protected readonly employees = httpResource<PageOf<Person>>(() => {
+  protected readonly employees = httpResource<CountedPageOf<Person>>(() => {
     const sort = formatSort(this.sorting.sort());
     const status = this.status()[0];
     return {
       url: `${API}/employees`,
+      headers: WITH_TOTAL,
       params: {
         ...this.paging.params(),
         ...(sort && { sort }),

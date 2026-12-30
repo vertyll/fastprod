@@ -51,11 +51,14 @@ requires a token for the rest.
   know. `OpenEnumerations` does it, for the types `OpenApiModels` names.
 - An identifier is a string in JSON, which `Identifier` in `common` makes of the number in the code; a path whose
   identifier is no number answers `404`.
-- What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
-- A list that can grow comes by pages of `?limit=` entries, up to 100, with how many there are in all in `total` and the
+- What `POST` creates is named in `Location` by its whole address, which begins with the public one
+  of the configuration: neither the prefix the proxy removed nor the `Host` header decides it.
+- A list that can grow comes by pages of `?limit=` entries, up to 100, with the
   whole addresses of the pages one can go to: `self`, `first`, `prev`, `next` and `last`. `prev` is left out on the
   first page and `next` on the last. `?q=` searches the list, and `?sort=-last_name,email` orders it, `-` for
   descending.
+- `Prefer: return=total-count` (RFC 7240) asks how many entries the list has, and the page then has it in `total`.
+  Counting reads the whole list, so it is done only for who shows the number.
 - A page starts from a cursor, the `?cursor=` in those addresses, rather than from a number of entries to skip, so
   nothing repeats and nothing is left out while others change the list. `CursorPage` in `common` reads the page, and
   `CursorSeal` encrypts the cursor with `CURSOR_KEY` and binds it to the path, the filters and the order: with others it

@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.server.resource.web.access.BearerToke
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
-import com.vertyll.fastprod.sharedinfrastructure.exception.GlobalExceptionHandler;
+import com.vertyll.fastprod.sharedinfrastructure.exception.Problems;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import tools.jackson.databind.ObjectMapper;
@@ -66,6 +66,6 @@ final class ProblemSecurityHandlers implements AuthenticationEntryPoint, AccessD
     private void writeProblem(HttpServletResponse response, String messageKey) throws IOException {
         HttpStatus status = HttpStatus.valueOf(response.getStatus());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        response.getWriter().write(objectMapper.writeValueAsString(GlobalExceptionHandler.problem(status, messageKey)));
+        response.getWriter().write(objectMapper.writeValueAsString(Problems.of(status, messageKey)));
     }
 }

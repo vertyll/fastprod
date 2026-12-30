@@ -11,7 +11,7 @@ import { UiStat } from '@vertyll/ui/stat';
 import { API } from '../core/api';
 import { fullName, Person } from '../core/person';
 import { LoadFailure } from '../shared/load-failure';
-import { PageOf } from '../shared/page-of';
+import { CountedPageOf, WITH_TOTAL } from '../shared/page-of';
 
 /** How many people there are, how many have not confirmed their email, and who came last. */
 @Component({
@@ -34,12 +34,14 @@ import { PageOf } from '../shared/page-of';
 })
 export class StaffCards {
   protected readonly fullName = fullName;
-  protected readonly newest = httpResource<PageOf<Person>>(() => ({
+  protected readonly newest = httpResource<CountedPageOf<Person>>(() => ({
     url: `${API}/employees`,
+    headers: WITH_TOTAL,
     params: { limit: 5, sort: '-created_at' },
   }));
-  protected readonly unverified = httpResource<PageOf<Person>>(() => ({
+  protected readonly unverified = httpResource<CountedPageOf<Person>>(() => ({
     url: `${API}/employees`,
+    headers: WITH_TOTAL,
     params: { limit: 1, is_verified: false },
   }));
 }

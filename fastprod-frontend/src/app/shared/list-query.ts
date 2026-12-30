@@ -2,7 +2,7 @@ import { computed, effect, linkedSignal, Signal, untracked, WritableSignal } fro
 import { querySignal } from '@vertyll/ui/router';
 import { UiSort } from '@vertyll/ui/table';
 import { storedSignal } from '@vertyll/ui/utilities';
-import { PageOf } from './page-of';
+import { CountedPageOf } from './page-of';
 
 /** How many rows a page of a list may have. */
 export const PAGE_SIZES: readonly number[] = [5, 10, 20, 50, 100];
@@ -38,13 +38,13 @@ export interface CursorQuery extends PageQuery {
  *
  * @param shown - the page that is loaded, whose links lead to the others
  */
-export function cursorQuery(shown: () => PageOf<unknown> | undefined): CursorQuery {
+export function cursorQuery(shown: () => CountedPageOf<unknown> | undefined): CursorQuery {
   const { page: number, set: setNumber, size } = pageQuery();
   const cursor = querySignal('cursor');
   const pages = computed(() => Math.max(1, Math.ceil((shown()?.total ?? 0) / size())));
   // The number belongs to the links: while another page loads, both stay those of the page shown, and lead from it. The
   // list may have changed since the number was counted, but its first and its last page are known by having no link.
-  const numberOfShown = linkedSignal<PageOf<unknown> | undefined, number | undefined>({
+  const numberOfShown = linkedSignal<CountedPageOf<unknown> | undefined, number | undefined>({
     source: shown,
     computation: links => {
       if (!links) {
@@ -64,7 +64,7 @@ export function cursorQuery(shown: () => PageOf<unknown> | undefined): CursorQue
     cursor.set(link ? cursorOf(link) : '');
     setNumber(to);
   };
-  const leaveEmptyPage = (links: PageOf<unknown> | undefined): void => {
+  const leaveEmptyPage = (links: CountedPageOf<unknown> | undefined): void => {
     if (links?.items.length === 0 && links.prev) {
       go(pages(), links.prev);
     }

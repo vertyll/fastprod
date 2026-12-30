@@ -1,5 +1,6 @@
 package com.vertyll.fastprod.employee.controller;
 
+import java.net.URI;
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
@@ -12,7 +13,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
+import org.springframework.http.converter.json.ProblemDetailJacksonMixin;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
@@ -24,6 +27,7 @@ import com.vertyll.fastprod.employee.service.EmployeeService;
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 import com.vertyll.fastprod.sharedinfrastructure.exception.GlobalExceptionHandler;
+import com.vertyll.fastprod.sharedinfrastructure.paging.RequestAddress;
 
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
@@ -53,11 +57,16 @@ class EmployeeControllerTest {
     @Mock
     private EmployeeService employeeService;
 
+    @Mock
+    private RequestAddress address;
+
     @InjectMocks
     private EmployeeController employeeController;
 
-    private final JsonMapper objectMapper =
-            JsonMapper.builder().propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE).build();
+    private final JsonMapper objectMapper = JsonMapper.builder()
+        .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+        .addMixIn(ProblemDetail.class, ProblemDetailJacksonMixin.class)
+        .build();
     private EmployeeCreateDto createDto;
     private EmployeeUpdateDto updateDto;
     private EmployeeResponseDto responseDto;
@@ -97,6 +106,7 @@ class EmployeeControllerTest {
     @Test
     void createEmployee_WhenValidInput_ShouldReturnCreated() throws Exception {
         when(employeeService.createEmployee(any(EmployeeCreateDto.class))).thenReturn(responseDto);
+        when(address.of(responseDto.id())).thenReturn(URI.create("https://staff.example.com/api/employees/1"));
 
         mockMvc
             .perform(
@@ -105,7 +115,7 @@ class EmployeeControllerTest {
             )
             .andDo(print())
             .andExpect(status().isCreated())
-            .andExpect(header().string(HttpHeaders.LOCATION, "employees/1"))
+            .andExpect(header().string(HttpHeaders.LOCATION, "https://staff.example.com/api/employees/1"))
             .andExpect(jsonPath("$.id").value("1"))
             .andExpect(jsonPath("$.first_name").value("John"));
 
@@ -124,7 +134,7 @@ class EmployeeControllerTest {
             )
             .andDo(print())
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.detail").value("errors.common.validationFailed"));
+            .andExpect(jsonPath("$.code").value("errors.common.validationFailed"));
 
         verify(employeeService, never()).createEmployee(any(EmployeeCreateDto.class));
     }
@@ -156,7 +166,7 @@ class EmployeeControllerTest {
             )
             .andDo(print())
             .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.detail").value("errors.employee.notFound"));
+            .andExpect(jsonPath("$.code").value("errors.employee.notFound"));
     }
 
     @Test
@@ -180,7 +190,7 @@ class EmployeeControllerTest {
         mockMvc.perform(get("/employees/1"))
             .andDo(print())
             .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.detail").value("errors.employee.notFound"));
+            .andExpect(jsonPath("$.code").value("errors.employee.notFound"));
     }
 
     @Test
@@ -200,6 +210,6 @@ class EmployeeControllerTest {
         mockMvc.perform(delete("/employees/1"))
             .andDo(print())
             .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.detail").value("errors.employee.notFound"));
+            .andExpect(jsonPath("$.code").value("errors.employee.notFound"));
     }
 }

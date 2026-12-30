@@ -115,9 +115,11 @@ class UserAccountsSearchTest {
         Sort sort = Sort.by(Sort.Order.desc("lastName"), Sort.Order.asc("id"));
         AccountSearch search = new AccountSearch(null, null, "@paged.test", null, Set.of(), null);
 
-        CursorPage<Account> first = accounts.findActive(search, new PageRequest(PageCursor.FIRST, 2, sort));
-        CursorPage<Account> last = accounts.findActive(search, new PageRequest(requireNonNull(first.next()), 2, sort));
-        CursorPage<Account> back = accounts.findActive(search, new PageRequest(requireNonNull(last.prev()), 2, sort));
+        CursorPage<Account> first = accounts.findActive(search, new PageRequest(PageCursor.FIRST, 2, true, sort));
+        CursorPage<Account> last =
+                accounts.findActive(search, new PageRequest(requireNonNull(first.next()), 2, true, sort));
+        CursorPage<Account> back =
+                accounts.findActive(search, new PageRequest(requireNonNull(last.prev()), 2, true, sort));
 
         assertThat(first.items()).extracting(Account::lastName).containsExactly("Zych", "Kowalski");
         assertThat(last.items()).extracting(Account::lastName).containsExactly("Kowalski", "Adamska");
@@ -125,13 +127,13 @@ class UserAccountsSearchTest {
         assertThat(last.next()).isNull();
         assertThat(back.items()).isEqualTo(first.items());
         assertThat(back.prev()).isNull();
-        assertThat(accounts.findActive(search, new PageRequest(PageCursor.LAST, 2, sort)).items())
+        assertThat(accounts.findActive(search, new PageRequest(PageCursor.LAST, 2, true, sort)).items())
             .isEqualTo(last.items());
         assertThat(first.total()).isEqualTo(4);
     }
 
     private static PageRequest firstTen(String field) {
-        return new PageRequest(PageCursor.FIRST, 10, Sort.by(field));
+        return new PageRequest(PageCursor.FIRST, 10, true, Sort.by(field));
     }
 
     private List<String> emails(AccountSearch search) {
