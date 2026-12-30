@@ -145,7 +145,7 @@ class EmployeeServiceTest {
         ApiException exception = assertThrows(ApiException.class, () -> employeeService.updateEmployee(1L, dto));
 
         assertEquals("errors.employee.notFound", exception.getMessage());
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        assertEquals(HttpStatus.NOT_FOUND, exception.getErrorCode().status());
     }
 
     @Test
@@ -156,7 +156,7 @@ class EmployeeServiceTest {
         ApiException exception = assertThrows(ApiException.class, () -> employeeService.updateEmployee(1L, dto));
 
         assertEquals("errors.employee.inactive", exception.getMessage());
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getErrorCode().status());
         verify(accounts, never()).update(anyLong(), any());
     }
 
@@ -178,7 +178,7 @@ class EmployeeServiceTest {
         ApiException exception = assertThrows(ApiException.class, () -> employeeService.getEmployeeById(1L));
 
         assertEquals("errors.employee.notFound", exception.getMessage());
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        assertEquals(HttpStatus.NOT_FOUND, exception.getErrorCode().status());
     }
 
     @Test
@@ -188,7 +188,7 @@ class EmployeeServiceTest {
         ApiException exception = assertThrows(ApiException.class, () -> employeeService.getEmployeeById(1L));
 
         assertEquals("errors.employee.notFound", exception.getMessage());
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        assertEquals(HttpStatus.NOT_FOUND, exception.getErrorCode().status());
     }
 
     @Test
@@ -223,7 +223,7 @@ class EmployeeServiceTest {
         ApiException exception = assertThrows(ApiException.class, () -> employeeService.deleteEmployee(1L));
 
         assertEquals("errors.employee.notFound", exception.getMessage());
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        assertEquals(HttpStatus.NOT_FOUND, exception.getErrorCode().status());
     }
 
     @Test
@@ -233,7 +233,7 @@ class EmployeeServiceTest {
         ApiException exception = assertThrows(ApiException.class, () -> employeeService.deleteEmployee(1L));
 
         assertEquals("errors.employee.alreadyDeleted", exception.getMessage());
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getErrorCode().status());
         verify(accounts, never()).deactivate(anyLong());
     }
 }

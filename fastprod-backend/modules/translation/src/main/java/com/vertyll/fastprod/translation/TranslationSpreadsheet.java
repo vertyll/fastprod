@@ -20,7 +20,6 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.http.HttpStatus;
 
 import com.vertyll.fastprod.sharedinfrastructure.enums.Language;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
@@ -86,8 +85,7 @@ final class TranslationSpreadsheet {
         Row header = sheet.getRow(0);
         if (header == null || !HEADERS.equals(cells(header, formatter))) {
             throw new ApiException(
-                TranslationImportCodes.INVALID_HEADER,
-                HttpStatus.BAD_REQUEST,
+                TranslationError.IMPORT_INVALID_HEADER,
                 Map.of("expected", String.join(", ", HEADERS))
             );
         }
@@ -105,7 +103,7 @@ final class TranslationSpreadsheet {
         try {
             return new XSSFWorkbook(input);
         } catch (IOException | IllegalArgumentException | POIXMLException e) {
-            throw new ApiException(TranslationImportCodes.INVALID_FILE, HttpStatus.BAD_REQUEST, e);
+            throw new ApiException(TranslationError.IMPORT_INVALID_FILE, e);
         }
     }
 

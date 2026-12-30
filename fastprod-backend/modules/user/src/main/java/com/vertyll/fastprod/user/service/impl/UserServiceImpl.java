@@ -1,5 +1,7 @@
 package com.vertyll.fastprod.user.service.impl;
 
+import com.vertyll.fastprod.sharedinfrastructure.exception.CommonError;
+import com.vertyll.fastprod.user.service.UserError;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -15,7 +17,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -39,8 +40,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class UserServiceImpl implements UserService {
 
-    private static final String USER_NOT_FOUND_MESSAGE = "errors.user.notFound";
-    private static final String EMAIL_MISSING = "errors.auth.authenticationRequired";
 
     private final UserRepository userRepository;
     private final RoleService roleService;
@@ -53,7 +52,7 @@ class UserServiceImpl implements UserService {
     public UserResponseDto currentUser(Jwt token) {
         String email = token.getClaimAsString(StandardClaimNames.EMAIL);
         if (email == null || email.isBlank()) {
-            throw new ApiException(EMAIL_MISSING, HttpStatus.UNAUTHORIZED);
+            throw new ApiException(CommonError.AUTHENTICATION_REQUIRED);
         }
         String givenName = token.getClaimAsString(StandardClaimNames.GIVEN_NAME);
         String familyName = token.getClaimAsString(StandardClaimNames.FAMILY_NAME);
@@ -107,7 +106,7 @@ class UserServiceImpl implements UserService {
 
     private User existing(Jwt token) {
         return userRepository.findByKeycloakIdWithRoles(subject(token))
-            .orElseThrow(() -> new ApiException(USER_NOT_FOUND_MESSAGE, HttpStatus.NOT_FOUND));
+            .orElseThrow(() -> new ApiException(UserError.NOT_FOUND));
     }
 
     /**

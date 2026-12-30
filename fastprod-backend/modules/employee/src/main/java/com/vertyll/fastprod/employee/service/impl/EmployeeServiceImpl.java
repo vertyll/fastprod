@@ -1,5 +1,6 @@
 package com.vertyll.fastprod.employee.service.impl;
 
+import com.vertyll.fastprod.employee.service.EmployeeError;
 import com.vertyll.fastprod.sharedinfrastructure.paging.CursorPage;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
 import com.vertyll.fastprod.employee.dto.EmployeeCreateDto;
@@ -14,7 +15,6 @@ import com.vertyll.fastprod.user.api.UserAccounts.Account;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -26,9 +26,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 class EmployeeServiceImpl implements EmployeeService {
 
-    private static final String EMPLOYEE_NOT_FOUND_MESSAGE = "errors.employee.notFound";
-    private static final String CANNOT_UPDATE_INACTIVE_EMPLOYEE = "errors.employee.inactive";
-    private static final String EMPLOYEE_ALREADY_DELETED = "errors.employee.alreadyDeleted";
 
     private final UserAccounts accounts;
     private final EmployeeMapper employeeMapper;
@@ -50,10 +47,10 @@ class EmployeeServiceImpl implements EmployeeService {
     @Transactional
     public EmployeeResponseDto updateEmployee(Long id, EmployeeUpdateDto dto) {
         Account account = accounts.find(id)
-                .orElseThrow(() -> new ApiException(EMPLOYEE_NOT_FOUND_MESSAGE, HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ApiException(EmployeeError.NOT_FOUND));
 
         if (!account.active()) {
-            throw new ApiException(CANNOT_UPDATE_INACTIVE_EMPLOYEE, HttpStatus.BAD_REQUEST);
+            throw new ApiException(EmployeeError.INACTIVE);
         }
 
         Set<String> roleNames = dto.roleNames();
@@ -72,7 +69,7 @@ class EmployeeServiceImpl implements EmployeeService {
         return accounts.find(id)
                 .filter(Account::active)
                 .map(employeeMapper::toResponseDto)
-                .orElseThrow(() -> new ApiException(EMPLOYEE_NOT_FOUND_MESSAGE, HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ApiException(EmployeeError.NOT_FOUND));
     }
 
     @Override
@@ -92,10 +89,10 @@ class EmployeeServiceImpl implements EmployeeService {
     @Transactional
     public void deleteEmployee(Long id) {
         Account account = accounts.find(id)
-                .orElseThrow(() -> new ApiException(EMPLOYEE_NOT_FOUND_MESSAGE, HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ApiException(EmployeeError.NOT_FOUND));
 
         if (!account.active()) {
-            throw new ApiException(EMPLOYEE_ALREADY_DELETED, HttpStatus.BAD_REQUEST);
+            throw new ApiException(EmployeeError.ALREADY_DELETED);
         }
 
         accounts.deactivate(id);

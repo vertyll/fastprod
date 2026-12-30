@@ -39,6 +39,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -112,6 +113,8 @@ class SignInTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items").isEmpty())
             .andExpect(jsonPath("$.total").value(0))
+            .andExpect(header().string("Preference-Applied", "return=total-count"))
+            .andExpect(header().stringValues("Vary", hasItem("Prefer")))
             .andExpect(
                 jsonPath("$.self")
                     .value("http://localhost:4200/api/employees?limit=2&sort=-last_name&first_name=nobody")

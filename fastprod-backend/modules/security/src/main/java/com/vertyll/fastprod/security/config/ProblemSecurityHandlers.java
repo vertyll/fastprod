@@ -5,7 +5,6 @@ import java.io.IOException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
@@ -14,6 +13,8 @@ import org.springframework.security.oauth2.server.resource.web.access.BearerToke
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
+import com.vertyll.fastprod.sharedinfrastructure.exception.CommonError;
+import com.vertyll.fastprod.sharedinfrastructure.exception.ErrorCode;
 import com.vertyll.fastprod.sharedinfrastructure.exception.Problems;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -26,9 +27,6 @@ import tools.jackson.databind.ObjectMapper;
  * token lacks the permission.
  */
 final class ProblemSecurityHandlers implements AuthenticationEntryPoint, AccessDeniedHandler {
-
-    static final String AUTHENTICATION_REQUIRED = "errors.auth.authenticationRequired";
-    static final String FORBIDDEN = "errors.auth.forbidden";
 
     private final BearerTokenAuthenticationEntryPoint bearerChallenge = new BearerTokenAuthenticationEntryPoint();
     private final BearerTokenAccessDeniedHandler insufficientScope = new BearerTokenAccessDeniedHandler();
@@ -46,7 +44,7 @@ final class ProblemSecurityHandlers implements AuthenticationEntryPoint, AccessD
     ) throws IOException {
         // Sets the status and the challenge, and leaves the body to us.
         bearerChallenge.commence(request, response, exception);
-        writeProblem(response, AUTHENTICATION_REQUIRED);
+        writeProblem(response, CommonError.AUTHENTICATION_REQUIRED);
     }
 
     @Override
@@ -56,16 +54,15 @@ final class ProblemSecurityHandlers implements AuthenticationEntryPoint, AccessD
         AccessDeniedException exception
     ) throws IOException {
         insufficientScope.handle(request, response, exception);
-        writeProblem(response, FORBIDDEN);
+        writeProblem(response, CommonError.FORBIDDEN);
     }
 
     @SuppressFBWarnings(
         value = "XSS_SERVLET",
         justification = "Only static JSON error responses are written, no user-controlled content"
     )
-    private void writeProblem(HttpServletResponse response, String messageKey) throws IOException {
-        HttpStatus status = HttpStatus.valueOf(response.getStatus());
+    private void writeProblem(HttpServletResponse response, ErrorCode errorCode) throws IOException {
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        response.getWriter().write(objectMapper.writeValueAsString(Problems.of(status, messageKey)));
+        response.getWriter().write(objectMapper.writeValueAsString(Problems.of(errorCode)));
     }
 }

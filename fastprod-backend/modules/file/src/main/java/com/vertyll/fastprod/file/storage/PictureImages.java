@@ -17,7 +17,6 @@ import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,9 +29,6 @@ import lombok.RequiredArgsConstructor;
 @Component
 @RequiredArgsConstructor
 class PictureImages {
-
-    static final String UNSUPPORTED = "errors.picture.unsupported";
-    static final String CROP_INVALID = "errors.picture.cropInvalid";
 
     private static final Set<String> SUPPORTED_FORMATS = Set.of("jpeg", "png");
 
@@ -47,7 +43,7 @@ class PictureImages {
             Iterator<ImageReader> readers =
                     image == null ? Collections.emptyIterator() : ImageIO.getImageReaders(image);
             if (!readers.hasNext()) {
-                throw new ApiException(UNSUPPORTED, HttpStatus.BAD_REQUEST);
+                throw new ApiException(PictureError.UNSUPPORTED);
             }
             ImageReader reader = readers.next();
             try {
@@ -57,7 +53,7 @@ class PictureImages {
                 reader.dispose();
             }
         } catch (IOException e) {
-            throw new ApiException(UNSUPPORTED, HttpStatus.BAD_REQUEST, e);
+            throw new ApiException(PictureError.UNSUPPORTED, e);
         }
     }
 
@@ -66,10 +62,10 @@ class PictureImages {
         long height = reader.getHeight(0);
         if (!SUPPORTED_FORMATS.contains(reader.getFormatName().toLowerCase(Locale.ROOT))
                 || width * height > MOST_PIXELS) {
-            throw new ApiException(UNSUPPORTED, HttpStatus.BAD_REQUEST);
+            throw new ApiException(PictureError.UNSUPPORTED);
         }
         if ((long) crop.x() + crop.width() > width || (long) crop.y() + crop.height() > height) {
-            throw new ApiException(CROP_INVALID, HttpStatus.BAD_REQUEST);
+            throw new ApiException(PictureError.CROP_INVALID);
         }
         ImageReadParam part = reader.getDefaultReadParam();
         part.setSourceRegion(new Rectangle(crop.x(), crop.y(), crop.width(), crop.height()));

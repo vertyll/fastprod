@@ -69,8 +69,8 @@ class TranslationServiceTest {
     void aLanguageTheApplicationDoesNotSpeakIsNotFound() {
         ApiException exception = assertThrows(ApiException.class, () -> service.messages("xx"));
 
-        assertEquals(TranslationService.LANGUAGE_NOT_FOUND, exception.getMessage());
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        assertEquals(TranslationError.LANGUAGE_NOT_FOUND.key(), exception.getMessage());
+        assertEquals(HttpStatus.NOT_FOUND, exception.getErrorCode().status());
     }
 
     @Test
@@ -112,8 +112,8 @@ class TranslationServiceTest {
 
         ApiException exception = assertThrows(ApiException.class, () -> service.customize(KEY, "pl", "Witaj {name"));
 
-        assertEquals(TranslationService.INVALID_MESSAGE, exception.getMessage());
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals(TranslationError.INVALID_MESSAGE.key(), exception.getMessage());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getErrorCode().status());
     }
 
     @Test
@@ -123,7 +123,7 @@ class TranslationServiceTest {
         ApiException exception =
                 assertThrows(ApiException.class, () -> service.customize(KEY, "en", "Hello {name} {surname}"));
 
-        assertEquals(TranslationService.UNKNOWN_PLACEHOLDERS, exception.getMessage());
+        assertEquals(TranslationError.UNKNOWN_PLACEHOLDERS.key(), exception.getMessage());
     }
 
     @Test
@@ -133,7 +133,7 @@ class TranslationServiceTest {
 
         ApiException exception = assertThrows(ApiException.class, () -> service.customize(KEY, "pl", halfInflected));
 
-        assertEquals(TranslationService.PLURAL_FORMS, exception.getMessage());
+        assertEquals(TranslationError.PLURAL_FORMS.key(), exception.getMessage());
         assertEquals(Map.of("language", "pl", "forms", "one, few, many, other"), exception.getArgs());
     }
 
@@ -153,8 +153,8 @@ class TranslationServiceTest {
 
         ApiException exception = assertThrows(ApiException.class, () -> service.customize(KEY, "pl", "Witaj {name}"));
 
-        assertEquals(TranslationService.TRANSLATION_NOT_FOUND, exception.getMessage());
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        assertEquals(TranslationError.NOT_FOUND.key(), exception.getMessage());
+        assertEquals(HttpStatus.NOT_FOUND, exception.getErrorCode().status());
     }
 
     @Test
@@ -165,9 +165,9 @@ class TranslationServiceTest {
         ApiException edit = assertThrows(ApiException.class, () -> service.customize(LEGAL_KEY, "pl", "Cześć {name}"));
         ApiException reset = assertThrows(ApiException.class, () -> service.reset(LEGAL_KEY, "pl"));
 
-        assertEquals(TranslationService.TRANSLATION_LOCKED, edit.getMessage());
-        assertEquals(HttpStatus.CONFLICT, edit.getStatus());
-        assertEquals(TranslationService.TRANSLATION_LOCKED, reset.getMessage());
+        assertEquals(TranslationError.LOCKED.key(), edit.getMessage());
+        assertEquals(HttpStatus.CONFLICT, edit.getErrorCode().status());
+        assertEquals(TranslationError.LOCKED.key(), reset.getMessage());
         assertEquals(DEFAULTS, terms.messages());
     }
 
@@ -283,11 +283,11 @@ class TranslationServiceTest {
         assertEquals(Map.of(), service.messages("pl"));
 
         assertEquals(
-            TranslationService.UNKNOWN_PLACEHOLDERS,
+            TranslationError.UNKNOWN_PLACEHOLDERS.key(),
             assertThrows(ApiException.class, () -> service.customize(KEY, "pl", "Cześć {imie}")).getMessage()
         );
         assertEquals(
-            TranslationService.EMPTY_MESSAGE,
+            TranslationError.EMPTY_MESSAGE.key(),
             assertThrows(ApiException.class, () -> service.customize(KEY, "pl", " ")).getMessage()
         );
         service.customize(KEY, "pl", "Cześć {name}");
@@ -313,8 +313,8 @@ class TranslationServiceTest {
 
         ApiException exception = assertThrows(ApiException.class, () -> service.importSpreadsheet(file));
 
-        assertEquals(TranslationImportCodes.REJECTED, exception.getMessage());
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals(TranslationError.IMPORT_REJECTED.key(), exception.getMessage());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getErrorCode().status());
         assertEquals(1, exception.getArgs().get("count"));
         assertEquals(
             List.of(

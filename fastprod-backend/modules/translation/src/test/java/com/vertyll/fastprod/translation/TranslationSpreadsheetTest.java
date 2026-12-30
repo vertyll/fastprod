@@ -70,7 +70,7 @@ class TranslationSpreadsheetTest {
 
         assertThatThrownBy(() -> TranslationSpreadsheet.read(new ByteArrayInputStream(file)))
             .isInstanceOfSatisfying(ApiException.class, error -> {
-                assertThat(error.getMessage()).isEqualTo(TranslationImportCodes.INVALID_HEADER);
+                assertThat(error.getMessage()).isEqualTo(TranslationError.IMPORT_INVALID_HEADER.key());
                 assertThat(error.getArgs()).containsEntry("expected", "key, pl, en");
             });
     }
@@ -99,7 +99,7 @@ class TranslationSpreadsheetTest {
 
         assertThatThrownBy(() -> TranslationSpreadsheet.read(new ByteArrayInputStream(file))).isInstanceOfSatisfying(
             ApiException.class,
-            error -> assertThat(error.getMessage()).isEqualTo(TranslationImportCodes.INVALID_FILE)
+            error -> assertThat(error.getMessage()).isEqualTo(TranslationError.IMPORT_INVALID_FILE.key())
         );
     }
 

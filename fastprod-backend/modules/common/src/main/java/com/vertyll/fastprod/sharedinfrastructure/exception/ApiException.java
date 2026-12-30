@@ -6,35 +6,33 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.springframework.http.HttpStatus;
-
 public class ApiException extends RuntimeException {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final HttpStatus status;
+    private final ErrorCode errorCode;
     // A concrete map type keeps the exception serializable; the Map interface is not.
     @SuppressWarnings("PMD.LooseCoupling")
     private final LinkedHashMap<String, Serializable> args;
 
-    public ApiException(String messageKey, HttpStatus status) {
-        this(messageKey, status, Map.of());
+    public ApiException(ErrorCode errorCode) {
+        this(errorCode, Map.of());
     }
 
-    public ApiException(String messageKey, HttpStatus status, Map<String, ? extends Serializable> args) {
-        super(messageKey);
-        this.status = status;
+    public ApiException(ErrorCode errorCode, Map<String, ? extends Serializable> args) {
+        super(errorCode.key());
+        this.errorCode = errorCode;
         this.args = new LinkedHashMap<>(args);
     }
 
-    public ApiException(String messageKey, HttpStatus status, Throwable cause) {
-        super(messageKey, cause);
-        this.status = status;
+    public ApiException(ErrorCode errorCode, Throwable cause) {
+        super(errorCode.key(), cause);
+        this.errorCode = errorCode;
         this.args = new LinkedHashMap<>();
     }
 
-    public HttpStatus getStatus() {
-        return status;
+    public ErrorCode getErrorCode() {
+        return errorCode;
     }
 
     public Map<String, Serializable> getArgs() {

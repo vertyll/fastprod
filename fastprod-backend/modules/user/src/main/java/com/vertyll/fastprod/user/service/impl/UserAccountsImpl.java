@@ -1,5 +1,6 @@
 package com.vertyll.fastprod.user.service.impl;
 
+import com.vertyll.fastprod.user.service.UserError;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -9,7 +10,6 @@ import jakarta.persistence.criteria.Join;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,8 +31,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class UserAccountsImpl implements UserAccounts {
 
-    private static final String USER_NOT_FOUND = "errors.user.notFound";
-    private static final String EMAIL_ALREADY_EXISTS = "errors.user.emailTaken";
 
     private final UserRepository userRepository;
     private final RoleService roleService;
@@ -43,7 +41,7 @@ class UserAccountsImpl implements UserAccounts {
     @Transactional
     public Account create(NewAccount account) {
         if (userRepository.existsByEmail(account.email())) {
-            throw new ApiException(EMAIL_ALREADY_EXISTS, HttpStatus.BAD_REQUEST);
+            throw new ApiException(UserError.EMAIL_TAKEN);
         }
         String keycloakId = identityProvider.createUser(
             new IdentityProvider.NewIdentity(account.email(), account.firstName(), account.lastName()),
@@ -84,7 +82,7 @@ class UserAccountsImpl implements UserAccounts {
     public Account update(long id, AccountChanges changes) {
         User user = existing(id);
         if (!changes.email().equals(user.getEmail()) && userRepository.existsByEmail(changes.email())) {
-            throw new ApiException(EMAIL_ALREADY_EXISTS, HttpStatus.BAD_REQUEST);
+            throw new ApiException(UserError.EMAIL_TAKEN);
         }
         identityProvider.updateUser(
             user.getKeycloakId(),
@@ -114,7 +112,7 @@ class UserAccountsImpl implements UserAccounts {
     }
 
     private User existing(long id) {
-        return userRepository.findById(id).orElseThrow(() -> new ApiException(USER_NOT_FOUND, HttpStatus.NOT_FOUND));
+        return userRepository.findById(id).orElseThrow(() -> new ApiException(UserError.NOT_FOUND));
     }
 
     private Set<Role> roleEntities(Set<RoleType> roles) {

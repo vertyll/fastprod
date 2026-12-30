@@ -17,6 +17,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
+import com.vertyll.fastprod.sharedinfrastructure.exception.CommonError;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -41,7 +43,7 @@ class ProblemSecurityHandlersTest {
 
         assertThat(response.getStatus()).isEqualTo(401);
         assertThat(response.getHeader(HttpHeaders.WWW_AUTHENTICATE)).startsWith("Bearer ").doesNotContain("error=");
-        assertProblem(401, ProblemSecurityHandlers.AUTHENTICATION_REQUIRED);
+        assertProblem(401, CommonError.AUTHENTICATION_REQUIRED.key());
     }
 
     @Test
@@ -50,7 +52,7 @@ class ProblemSecurityHandlersTest {
 
         assertThat(response.getStatus()).isEqualTo(401);
         assertThat(response.getHeader(HttpHeaders.WWW_AUTHENTICATE)).startsWith("Bearer error=\"invalid_token\"");
-        assertProblem(401, ProblemSecurityHandlers.AUTHENTICATION_REQUIRED);
+        assertProblem(401, CommonError.AUTHENTICATION_REQUIRED.key());
     }
 
     @Test
@@ -62,7 +64,7 @@ class ProblemSecurityHandlersTest {
 
         assertThat(response.getStatus()).isEqualTo(403);
         assertThat(response.getHeader(HttpHeaders.WWW_AUTHENTICATE)).startsWith("Bearer error=\"insufficient_scope\"");
-        assertProblem(403, ProblemSecurityHandlers.FORBIDDEN);
+        assertProblem(403, CommonError.FORBIDDEN.key());
     }
 
     private void assertProblem(int status, String code) throws UnsupportedEncodingException {

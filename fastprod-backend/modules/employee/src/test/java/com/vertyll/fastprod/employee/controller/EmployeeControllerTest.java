@@ -11,7 +11,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
@@ -23,6 +22,7 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import com.vertyll.fastprod.employee.dto.EmployeeCreateDto;
 import com.vertyll.fastprod.employee.dto.EmployeeResponseDto;
 import com.vertyll.fastprod.employee.dto.EmployeeUpdateDto;
+import com.vertyll.fastprod.employee.service.EmployeeError;
 import com.vertyll.fastprod.employee.service.EmployeeService;
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
@@ -156,7 +156,7 @@ class EmployeeControllerTest {
 
     @Test
     void updateEmployee_WhenEmployeeNotFound_ShouldReturnNotFound() throws Exception {
-        doThrow(new ApiException("errors.employee.notFound", HttpStatus.NOT_FOUND)).when(employeeService)
+        doThrow(new ApiException(EmployeeError.NOT_FOUND)).when(employeeService)
             .updateEmployee(anyLong(), any(EmployeeUpdateDto.class));
 
         mockMvc
@@ -184,8 +184,7 @@ class EmployeeControllerTest {
 
     @Test
     void getEmployee_WhenNotFound_ShouldReturnNotFound() throws Exception {
-        when(employeeService.getEmployeeById(1L))
-            .thenThrow(new ApiException("errors.employee.notFound", HttpStatus.NOT_FOUND));
+        when(employeeService.getEmployeeById(1L)).thenThrow(new ApiException(EmployeeError.NOT_FOUND));
 
         mockMvc.perform(get("/employees/1"))
             .andDo(print())
@@ -204,8 +203,7 @@ class EmployeeControllerTest {
 
     @Test
     void deleteEmployee_WhenNotFound_ShouldReturnNotFound() throws Exception {
-        doThrow(new ApiException("errors.employee.notFound", HttpStatus.NOT_FOUND)).when(employeeService)
-            .deleteEmployee(1L);
+        doThrow(new ApiException(EmployeeError.NOT_FOUND)).when(employeeService).deleteEmployee(1L);
 
         mockMvc.perform(delete("/employees/1"))
             .andDo(print())

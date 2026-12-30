@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 
 import com.vertyll.fastprod.sharedinfrastructure.enums.RoleType;
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
+import com.vertyll.fastprod.user.service.UserError;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,8 +28,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class KeycloakIdentityProvider implements IdentityProvider {
 
-    private static final String EMAIL_TAKEN = "errors.user.emailTaken";
-    private static final String IDENTITY_UNAVAILABLE = "errors.identity.unavailable";
     private static final String VERIFY_EMAIL = "VERIFY_EMAIL";
 
     private final Keycloak keycloak;
@@ -41,7 +40,7 @@ class KeycloakIdentityProvider implements IdentityProvider {
         user.setCredentials(List.of(temporaryPassword(temporaryPassword)));
         try (Response response = realm().users().create(user)) {
             if (response.getStatus() == HttpStatus.CONFLICT.value()) {
-                throw new ApiException(EMAIL_TAKEN, HttpStatus.BAD_REQUEST);
+                throw new ApiException(UserError.EMAIL_TAKEN);
             }
             String keycloakId = CreatedResponseUtil.getCreatedId(response);
             replaceRoles(keycloakId, roles);
@@ -144,7 +143,7 @@ class KeycloakIdentityProvider implements IdentityProvider {
     }
 
     private static ApiException unavailable(WebApplicationException e) {
-        return new ApiException(IDENTITY_UNAVAILABLE, HttpStatus.BAD_GATEWAY, e);
+        return new ApiException(UserError.IDENTITY_UNAVAILABLE, e);
     }
 
     @FunctionalInterface

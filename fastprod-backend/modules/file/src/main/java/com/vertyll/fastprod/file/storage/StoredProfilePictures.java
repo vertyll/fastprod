@@ -11,7 +11,6 @@ import java.util.UUID;
 import javax.imageio.ImageIO;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -35,15 +34,13 @@ class StoredProfilePictures implements ProfilePictures {
     /** Both the directory the pictures are in and the path they are served under. */
     static final String DIRECTORY = "pictures";
 
-    static final String REQUIRED = "errors.picture.required";
-
     private final PictureProperties properties;
     private final PictureImages images;
 
     @Override
     public String store(@Nullable MultipartFile picture, PictureCrop crop) {
         if (picture == null || picture.isEmpty()) {
-            throw new ApiException(REQUIRED, HttpStatus.BAD_REQUEST);
+            throw new ApiException(PictureError.REQUIRED);
         }
         BufferedImage image = images.cropAndScale(picture, crop);
         String path = DIRECTORY + "/" + UUID.randomUUID() + ".jpg";

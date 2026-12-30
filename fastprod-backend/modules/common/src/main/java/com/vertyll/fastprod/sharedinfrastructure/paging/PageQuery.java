@@ -6,9 +6,9 @@ import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 
 import com.vertyll.fastprod.sharedinfrastructure.exception.ApiException;
+import com.vertyll.fastprod.sharedinfrastructure.exception.CommonError;
 
 import com.google.common.base.CaseFormat;
 import com.google.common.base.Splitter;
@@ -24,7 +24,6 @@ public record PageQuery(@Nullable PageCursor cursor, @Nullable Integer limit, @N
 
     private static final int USUAL_LIMIT = 10;
     private static final String ID = "id";
-    private static final String UNKNOWN_FIELD = "validation.invalid";
     private static final Splitter FIELDS = Splitter.on(',').trimResults().omitEmptyStrings();
 
     /**
@@ -54,7 +53,7 @@ public record PageQuery(@Nullable PageCursor cursor, @Nullable Integer limit, @N
             String name = descending || field.startsWith("+") ? field.substring(1) : field;
             String property = CaseFormat.LOWER_UNDERSCORE.to(CaseFormat.LOWER_CAMEL, name);
             if (!sortable.contains(property)) {
-                throw new ApiException(UNKNOWN_FIELD, HttpStatus.BAD_REQUEST);
+                throw new ApiException(CommonError.INVALID_VALUE);
             }
             orders.add(descending ? Sort.Order.desc(property) : Sort.Order.asc(property));
         }

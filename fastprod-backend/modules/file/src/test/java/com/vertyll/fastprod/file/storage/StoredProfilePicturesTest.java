@@ -60,25 +60,25 @@ class StoredProfilePicturesTest {
         MockMultipartFile text =
                 new MockMultipartFile("picture", "me.png", "image/png", "text".getBytes(StandardCharsets.UTF_8));
 
-        assertRefused(PictureImages.UNSUPPORTED, text, new PictureCrop(0, 0, 1, 1));
+        assertRefused(PictureError.UNSUPPORTED, text, new PictureCrop(0, 0, 1, 1));
     }
 
     @Test
     void anotherFormatIsRefused() throws IOException {
-        assertRefused(PictureImages.UNSUPPORTED, picture("gif", 10, 10), new PictureCrop(0, 0, 10, 10));
+        assertRefused(PictureError.UNSUPPORTED, picture("gif", 10, 10), new PictureCrop(0, 0, 10, 10));
     }
 
     @Test
     void aPartOutsideThePictureIsRefused() throws IOException {
-        assertRefused(PictureImages.CROP_INVALID, picture("png", 10, 10), new PictureCrop(5, 0, 6, 6));
-        assertRefused(PictureImages.CROP_INVALID, picture("png", 10, 10), new PictureCrop(1, 0, Integer.MAX_VALUE, 6));
+        assertRefused(PictureError.CROP_INVALID, picture("png", 10, 10), new PictureCrop(5, 0, 6, 6));
+        assertRefused(PictureError.CROP_INVALID, picture("png", 10, 10), new PictureCrop(1, 0, Integer.MAX_VALUE, 6));
     }
 
     @Test
     void nothingToKeepIsRefused() {
         MockMultipartFile empty = new MockMultipartFile("picture", new byte[0]);
 
-        assertRefused(StoredProfilePictures.REQUIRED, empty, new PictureCrop(0, 0, 1, 1));
+        assertRefused(PictureError.REQUIRED, empty, new PictureCrop(0, 0, 1, 1));
     }
 
     @Test
@@ -102,9 +102,9 @@ class StoredProfilePicturesTest {
         assertNull(pictures.url(null));
     }
 
-    private void assertRefused(String code, MockMultipartFile picture, PictureCrop crop) {
+    private void assertRefused(PictureError code, MockMultipartFile picture, PictureCrop crop) {
         ApiException refusal = assertThrows(ApiException.class, () -> pictures.store(picture, crop));
-        assertEquals(code, refusal.getMessage());
+        assertEquals(code, refusal.getErrorCode());
     }
 
     private static MockMultipartFile picture(String format, int width, int height) throws IOException {

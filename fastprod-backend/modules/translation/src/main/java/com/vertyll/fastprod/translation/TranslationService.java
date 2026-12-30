@@ -16,7 +16,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,13 +32,6 @@ import static java.util.Objects.requireNonNull;
 class TranslationService {
 
     private static final String LANGUAGE = "language";
-    static final String TRANSLATION_NOT_FOUND = "errors.translation.notFound";
-    static final String TRANSLATION_LOCKED = "errors.translation.locked";
-    static final String LANGUAGE_NOT_FOUND = "errors.translation.languageNotFound";
-    static final String EMPTY_MESSAGE = "errors.translation.emptyMessage";
-    static final String INVALID_MESSAGE = "errors.translation.invalidMessage";
-    static final String PLURAL_FORMS = "errors.translation.pluralForms";
-    static final String UNKNOWN_PLACEHOLDERS = "errors.translation.unknownPlaceholders";
 
     private final TranslationRepository repository;
     private final Clock clock;
@@ -71,24 +63,19 @@ class TranslationService {
         TranslationEntity entity = findUnlocked(key);
         Language language = languageOf(languageCode);
         if (message.isBlank()) {
-            throw new ApiException(EMPTY_MESSAGE, HttpStatus.BAD_REQUEST, Map.of(LANGUAGE, language.code()));
+            throw new ApiException(TranslationError.EMPTY_MESSAGE, Map.of(LANGUAGE, language.code()));
         }
         if (!IcuMessages.isValid(message)) {
-            throw new ApiException(INVALID_MESSAGE, HttpStatus.BAD_REQUEST, Map.of(LANGUAGE, language.code()));
+            throw new ApiException(TranslationError.INVALID_MESSAGE, Map.of(LANGUAGE, language.code()));
         }
         IcuMessages.requiredPluralForms(language.code(), message).ifPresent(forms -> {
-            throw new ApiException(
-                PLURAL_FORMS,
-                HttpStatus.BAD_REQUEST,
-                Map.of(LANGUAGE, language.code(), "forms", forms)
-            );
+            throw new ApiException(TranslationError.PLURAL_FORMS, Map.of(LANGUAGE, language.code(), "forms", forms));
         });
         Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(message));
         unknown.removeAll(entity.defaults().placeholders());
         if (!unknown.isEmpty()) {
             throw new ApiException(
-                UNKNOWN_PLACEHOLDERS,
-                HttpStatus.BAD_REQUEST,
+                TranslationError.UNKNOWN_PLACEHOLDERS,
                 Map.of(LANGUAGE, language.code(), "placeholders", String.join(", ", unknown))
             );
         }
@@ -117,8 +104,7 @@ class TranslationService {
         List<RejectedTranslation> rejections = TranslationImportCheck.rejections(rows, current);
         if (!rejections.isEmpty()) {
             throw new ApiException(
-                TranslationImportCodes.REJECTED,
-                HttpStatus.BAD_REQUEST,
+                TranslationError.IMPORT_REJECTED,
                 Map.of("count", rejections.size(), "rejections", new ArrayList<>(rejections))
             );
         }
@@ -162,14 +148,14 @@ class TranslationService {
     }
 
     private static Language languageOf(String code) {
-        return Language.fromCode(code).orElseThrow(() -> new ApiException(LANGUAGE_NOT_FOUND, HttpStatus.NOT_FOUND));
+        return Language.fromCode(code).orElseThrow(() -> new ApiException(TranslationError.LANGUAGE_NOT_FOUND));
     }
 
     private TranslationEntity findUnlocked(String key) {
-        TranslationEntity entity = repository.findById(key)
-            .orElseThrow(() -> new ApiException(TRANSLATION_NOT_FOUND, HttpStatus.NOT_FOUND));
+        TranslationEntity entity =
+                repository.findById(key).orElseThrow(() -> new ApiException(TranslationError.NOT_FOUND));
         if (entity.isLocked()) {
-            throw new ApiException(TRANSLATION_LOCKED, HttpStatus.CONFLICT);
+            throw new ApiException(TranslationError.LOCKED);
         }
         return entity;
     }

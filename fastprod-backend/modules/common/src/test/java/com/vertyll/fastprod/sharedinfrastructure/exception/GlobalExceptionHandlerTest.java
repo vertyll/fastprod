@@ -37,12 +37,12 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void handleApiException_ShouldReturnCorrectResponse() {
-        ApiException ex = new ApiException("errors.user.notFound", HttpStatus.BAD_REQUEST);
+        ApiException ex = new ApiException(CommonError.INVALID_VALUE);
 
         ProblemDetail problem = handler.handleApiException(ex);
 
         assertEquals(HttpStatus.BAD_REQUEST.value(), problem.getStatus());
-        assertEquals("errors.user.notFound", codeOf(problem));
+        assertEquals("validation.invalid", codeOf(problem));
     }
 
     @Test

@@ -3,10 +3,8 @@ package com.vertyll.fastprod.sharedinfrastructure.exception;
 import java.net.URI;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Pattern;
 
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.util.StringUtils;
 
@@ -17,17 +15,6 @@ import org.springframework.util.StringUtils;
  */
 public final class Problems {
 
-    static final String UNEXPECTED = "errors.common.unexpected";
-    static final String NOT_FOUND = "errors.common.notFound";
-    static final String FILE_TOO_LARGE = "errors.common.fileTooLarge";
-    static final String FORBIDDEN = "errors.auth.forbidden";
-    static final String ACCESS_DENIED = "errors.auth.accessDenied";
-    static final String AUTHENTICATION_REQUIRED = "errors.auth.authenticationRequired";
-
-    /** The codes that say what their status does. */
-    private static final Set<String> OF_STATUSES =
-            Set.of(UNEXPECTED, NOT_FOUND, FILE_TOO_LARGE, FORBIDDEN, ACCESS_DENIED, AUTHENTICATION_REQUIRED);
-
     private static final String CODE = "code";
     private static final String ARGS = "args";
     private static final String DESCRIPTIONS = "https://github.com/vertyll/fastprod/blob/main/docs/problems.md#";
@@ -37,18 +24,18 @@ public final class Problems {
     private Problems() {
     }
 
-    public static ProblemDetail of(HttpStatusCode status, String code) {
-        return of(status, code, Map.of());
+    public static ProblemDetail of(ErrorCode errorCode) {
+        return of(errorCode, Map.of());
     }
 
-    public static ProblemDetail of(HttpStatusCode status, String code, Map<String, ?> args) {
-        ProblemDetail problem = ProblemDetail.forStatus(status);
-        if (!OF_STATUSES.contains(code)) {
-            String title = titleOf(code);
+    public static ProblemDetail of(ErrorCode errorCode, Map<String, ?> args) {
+        ProblemDetail problem = ProblemDetail.forStatus(errorCode.status());
+        if (!errorCode.ofStatus()) {
+            String title = titleOf(errorCode);
             problem.setType(URI.create(DESCRIPTIONS + title.toLowerCase(Locale.ROOT).replace(' ', '-')));
             problem.setTitle(title);
         }
-        problem.setProperty(CODE, code);
+        problem.setProperty(CODE, errorCode.key());
         if (!args.isEmpty()) {
             problem.setProperty(ARGS, args);
         }
@@ -56,8 +43,8 @@ public final class Problems {
     }
 
     /** {@code Employee already deleted} of {@code errors.employee.alreadyDeleted}. */
-    private static String titleOf(String code) {
-        String words = WORD_BOUNDARY.matcher(CATALOG.matcher(code).replaceFirst("")).replaceAll(" ");
+    public static String titleOf(ErrorCode errorCode) {
+        String words = WORD_BOUNDARY.matcher(CATALOG.matcher(errorCode.key()).replaceFirst("")).replaceAll(" ");
         return StringUtils.capitalize(words.toLowerCase(Locale.ROOT));
     }
 }

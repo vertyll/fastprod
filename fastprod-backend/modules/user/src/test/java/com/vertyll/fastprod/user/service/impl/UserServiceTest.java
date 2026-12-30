@@ -179,7 +179,7 @@ class UserServiceTest {
 
         ApiException exception = assertThrows(ApiException.class, () -> userService.currentUser(token));
 
-        assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
+        assertEquals(HttpStatus.UNAUTHORIZED, exception.getErrorCode().status());
         verify(userRepository, never()).save(any(User.class));
     }
 
@@ -215,7 +215,7 @@ class UserServiceTest {
         ApiException exception =
                 assertThrows(ApiException.class, () -> userService.updateCurrentUserProfile(token, update));
 
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        assertEquals(HttpStatus.NOT_FOUND, exception.getErrorCode().status());
         assertEquals("errors.user.notFound", exception.getMessage());
         verify(identityProvider, never()).rename(any(), any(), any());
     }

@@ -8,10 +8,15 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.HttpStatus;
+import org.springframework.core.type.filter.AssignableTypeFilter;
 import org.springframework.http.ProblemDetail;
+import org.springframework.util.ClassUtils;
 
+import com.vertyll.fastprod.employee.service.EmployeeError;
+import com.vertyll.fastprod.sharedinfrastructure.exception.CommonError;
+import com.vertyll.fastprod.sharedinfrastructure.exception.ErrorCode;
 import com.vertyll.fastprod.sharedinfrastructure.exception.Problems;
 
 import tools.jackson.core.type.TypeReference;
@@ -23,16 +28,9 @@ class ProblemsTest {
 
     private static final String HEADING = "## ";
 
-    /** What the front end says itself: of a page, and of a refusal no problem document came with. */
-    private static final List<String> OF_THE_FRONT_END =
-            List.of("errors.page.", "errors.auth.signInFailed", "errors.common.unavailable");
-
-    /** The codes of the import that speak of the whole file; the others speak of a row, within its problem. */
-    private static final List<String> OF_A_WHOLE_FILE = List.of("rejected", "invalidFile", "invalidHeader");
-
     @Test
     void aKindOfProblemHasTheAddressOfItsDescription() {
-        ProblemDetail problem = Problems.of(HttpStatus.BAD_REQUEST, "errors.employee.alreadyDeleted");
+        ProblemDetail problem = Problems.of(EmployeeError.ALREADY_DELETED);
 
         assertThat(problem.getType())
             .hasToString("https://github.com/vertyll/fastprod/blob/main/docs/problems.md#employee-already-deleted");
@@ -41,7 +39,7 @@ class ProblemsTest {
 
     @Test
     void whatTheStatusSaysHasNoTypeOfItsOwn() {
-        ProblemDetail problem = Problems.of(HttpStatus.FORBIDDEN, "errors.auth.forbidden");
+        ProblemDetail problem = Problems.of(CommonError.FORBIDDEN);
 
         assertThat(problem.getType()).isNull();
         assertThat(problem.getTitle()).isEqualTo("Forbidden");
@@ -55,21 +53,28 @@ class ProblemsTest {
             .map(line -> line.substring(HEADING.length()))
             .toList();
 
-        assertThat(described).containsExactlyInAnyOrderElementsOf(kindsInTheCatalog().toList());
+        assertThat(described).containsExactlyInAnyOrderElementsOf(
+            errorCodes().filter(errorCode -> !errorCode.ofStatus()).map(Problems::titleOf).toList()
+        );
     }
 
-    private static Stream<String> kindsInTheCatalog() throws IOException {
+    @Test
+    void everyRefusalHasAText() throws IOException {
         Map<String, String> catalog = JsonMapper.shared()
             .readValue(new ClassPathResource("i18n/en.json").getInputStream(), new TypeReference<>() {
             });
-        return Stream.concat(Stream.of("validation.invalid"), catalog.keySet().stream().filter(ProblemsTest::isProblem))
-            .map(code -> Problems.of(HttpStatus.BAD_REQUEST, code))
-            .filter(problem -> problem.getType() != null)
-            .map(ProblemDetail::getTitle);
+
+        assertThat(catalog.keySet()).containsAll(errorCodes().map(ErrorCode::key).toList());
     }
 
-    private static boolean isProblem(String key) {
-        return key.startsWith("errors.") && OF_THE_FRONT_END.stream().noneMatch(key::startsWith)
-                && (!key.contains(".import.") || OF_A_WHOLE_FILE.stream().anyMatch(key::endsWith));
+    /** The values of the enum of every module, also of one added later. */
+    private static Stream<ErrorCode> errorCodes() {
+        ClassPathScanningCandidateComponentProvider scanner = new ClassPathScanningCandidateComponentProvider(false);
+        scanner.addIncludeFilter(new AssignableTypeFilter(ErrorCode.class));
+        return scanner.findCandidateComponents("com.vertyll.fastprod")
+            .stream()
+            .map(found -> ClassUtils.resolveClassName(String.valueOf(found.getBeanClassName()), null))
+            .flatMap(type -> Stream.of(type.getEnumConstants()))
+            .map(ErrorCode.class::cast);
     }
 }

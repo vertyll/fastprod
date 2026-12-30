@@ -118,7 +118,7 @@ class UserAccountsImplTest {
         ApiException exception = assertThrows(ApiException.class, () -> accounts.create(account));
 
         assertEquals("errors.user.emailTaken", exception.getMessage());
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getErrorCode().status());
         verify(userRepository, never()).save(any(User.class));
     }
 
@@ -207,7 +207,7 @@ class UserAccountsImplTest {
         ApiException exception = assertThrows(ApiException.class, () -> accounts.update(1L, changes));
 
         assertEquals("errors.user.emailTaken", exception.getMessage());
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getErrorCode().status());
         verify(identityProvider, never()).updateUser(anyString(), any());
     }
 
@@ -220,7 +220,7 @@ class UserAccountsImplTest {
         ApiException exception = assertThrows(ApiException.class, () -> accounts.update(1L, changes));
 
         assertEquals("errors.user.notFound", exception.getMessage());
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        assertEquals(HttpStatus.NOT_FOUND, exception.getErrorCode().status());
     }
 
     @Test
