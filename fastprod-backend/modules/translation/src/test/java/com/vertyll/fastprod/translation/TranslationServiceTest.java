@@ -210,7 +210,7 @@ class TranslationServiceTest {
     }
 
     @Test
-    void synchronizingDeletesWhatTheCatalogueNoLongerHas() {
+    void synchronizingDeletesWhatTheCatalogNoLongerHas() {
         TranslationEntity retired = new TranslationEntity("retired", DEFAULTS, CREATED);
         when(repository.findAll()).thenReturn(List.of(retired));
 

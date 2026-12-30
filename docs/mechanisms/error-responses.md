@@ -23,7 +23,7 @@ The catalog is the back-end's: it ships in `fastprod-backend/modules/translation
 (`pl.json`, `en.json`, ICU MessageFormat), an admin can override any message, and `GET /translations/{language}`
 serves it.
 
-The front-end renders it. `CatalogueLoader` loads the catalog for the chosen language, and `IcuMessageCompiler` formats
+The front-end renders it. `CatalogLoader` loads the catalog for the chosen language, and `IcuMessageCompiler` formats
 a key with its arguments. In `core/errors/api-error.ts`, `messageOf(error)` is the problem's `{ code, args }`, and
 `fieldErrorsOf(error)` has the message key for each field. An answer without a problem document, such as one of
 nginx's, becomes `errors.common.fileTooLarge` or `errors.common.unavailable` by its status, and

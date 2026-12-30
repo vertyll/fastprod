@@ -58,7 +58,7 @@ export class EmployeeActions {
     return count > 0;
   }
 
-  /** @param key - what the texts of the question begin with in the catalogue */
+  /** @param key - what the texts of the question begin with in the catalog */
   private confirm(key: string, args: MessageArgs): Promise<boolean> {
     return this.dialogs.confirm({
       heading: this.translate.instant(`${key}.title`),

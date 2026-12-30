@@ -21,17 +21,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DefaultTranslationsTest {
 
-    private static final Map<String, LocalizedText> CATALOGUE = DefaultTranslations.load(JsonMapper.builder().build());
+    private static final Map<String, LocalizedText> CATALOG = DefaultTranslations.load(JsonMapper.builder().build());
 
     @Test
     void loadsValidIcuWithTheSamePlaceholdersInBothLanguages() {
-        assertFalse(CATALOGUE.isEmpty());
+        assertFalse(CATALOG.isEmpty());
         assertTrue(
-            CATALOGUE.values()
-                .stream()
-                .allMatch(text -> IcuMessages.isValid(text.pl()) && IcuMessages.isValid(text.en()))
+            CATALOG.values().stream().allMatch(text -> IcuMessages.isValid(text.pl()) && IcuMessages.isValid(text.en()))
         );
-        List<String> differing = CATALOGUE.entrySet()
+        List<String> differing = CATALOG.entrySet()
             .stream()
             .filter(entry -> entry.getValue().has(Language.PL) && entry.getValue().has(Language.EN))
             .filter(
@@ -45,7 +43,7 @@ class DefaultTranslationsTest {
 
     @Test
     void aTextNobodyMayChangeIsInEveryLanguage() {
-        CATALOGUE.forEach(
+        CATALOG.forEach(
             (
                 key,
                 text
@@ -55,7 +53,7 @@ class DefaultTranslationsTest {
 
     @Test
     void formatsPolishPlurals() {
-        String pattern = requireNonNull(CATALOGUE.get("translations.count")).pl();
+        String pattern = requireNonNull(CATALOG.get("translations.count")).pl();
         Locale polish = Locale.forLanguageTag("pl");
 
         assertEquals("1 tłumaczenie", new MessageFormat(pattern, polish).format(Map.of("count", 1)));
